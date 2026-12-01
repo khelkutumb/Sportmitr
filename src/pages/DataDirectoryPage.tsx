@@ -73,7 +73,8 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
   const detail = pageDetails[pageKey];
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setLoading(false);
       return;
     }
@@ -87,7 +88,7 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
         const config = configs[pageKey];
 
         if (config) {
-          let query = supabase.from(config.table).select(config.select);
+          let query = client.from(config.table).select(config.select);
           if (config.table === "athletes" || config.table === "teams" || config.table === "competitions") {
             query = query.eq("is_active", true).eq("verification_status", "verified");
           }
@@ -97,17 +98,17 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
           }
           response = await query.order(config.orderBy, { ascending: config.orderBy !== "published_at" }).limit(50);
         } else if (pageKey === "records" || pageKey === "achievements") {
-          response = await supabase.from("records")
+          response = await client.from("records")
             .select("id,title,value,record_scope,achieved_on,holder_type")
             .eq("verification_status", "verified")
             .order("achieved_on", { ascending: false }).limit(50);
         } else if (pageKey === "rankings") {
-          response = await supabase.from("rankings")
+          response = await client.from("rankings")
             .select("id,ranking_title,ranking_date,rank_number,points,entity_type")
             .eq("verification_status", "verified")
             .order("rank_number", { ascending: true }).limit(50);
         } else if (pageKey === "calendar") {
-          response = await supabase.from("matches")
+          response = await client.from("matches")
             .select("slug,status,scheduled_at,venue,sports(name)")
             .eq("is_public", true).eq("verification_status", "verified")
             .in("status", ["scheduled", "delayed"])
