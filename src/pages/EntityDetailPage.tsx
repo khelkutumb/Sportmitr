@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, ExternalLink, MapPin, ShieldCheck, Trophy } from "lucide-react";
 import EmptyState from "../components/EmptyState";
+import { SafeMarkdown } from "../components/SafeMarkdown";
 import { supabase } from "../lib/supabase";
 
 export type DetailEntity = "sport" | "athlete" | "team" | "tournament" | "match" | "article";
@@ -200,7 +201,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
       {entity === "article" && (
         <section className="detail-section content-card article-body">
           {articleExcerpt && <p className="article-excerpt">{articleExcerpt}</p>}
-          <div>{String(item.body_markdown ?? "")}</div>
+          <SafeMarkdown source={String(item.body_markdown ?? "")} />
         </section>
       )}
 
