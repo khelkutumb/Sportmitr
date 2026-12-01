@@ -16,10 +16,11 @@ export default function AppShell({
 }) {
   return (
     <div className="app-frame">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Sidebar />
       <div className="app-main">
         <TopBar dark={dark} onToggleTheme={onToggleTheme} />
-        <main className="page-content" id="main-content">{children}</main>
+        <main className="page-content" id="main-content" tabIndex={-1}>{children}</main>
         <footer className="site-footer">
           <span>© {currentYear} Sportmitr</span>
           <nav className="footer-links" aria-label="Company and legal links">
