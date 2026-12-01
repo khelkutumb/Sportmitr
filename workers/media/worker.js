@@ -110,7 +110,7 @@ function hasMediaRole(user) {
   return ["admin", "editor", "sports_data_admin"].includes(user?.app_metadata?.role);
 }
 
-function matchesImageSignature(bytes, mime) {
+export function matchesImageSignature(bytes, mime) {
   const startsWith = (values) => values.every((value, index) => bytes[index] === value);
   const ascii = (start, length) => String.fromCharCode(...bytes.slice(start, start + length));
   if (mime === "image/jpeg") return startsWith([0xff, 0xd8, 0xff]);
@@ -168,7 +168,7 @@ export default {
       catch { return json({ error: "Invalid JSON" }, 400, corsHeaders); }
 
       const contentType = String(input?.contentType || "").toLowerCase();
-      const extension = allowedTypes[contentType];
+      const extension = Object.hasOwn(allowedTypes, contentType) ? allowedTypes[contentType] : undefined;
       const size = Number(input?.size);
       const category = String(input?.category || "");
 
@@ -213,7 +213,7 @@ export default {
       const object = await env.R2_MEDIA.get(objectKey);
       if (!object) return json({ error: "Uploaded object not found" }, 404, corsHeaders);
       const mime = object.httpMetadata?.contentType || "";
-      const extension = allowedTypes[mime];
+      const extension = Object.hasOwn(allowedTypes, mime) ? allowedTypes[mime] : undefined;
       const bytes = new Uint8Array(await object.arrayBuffer());
       if (!extension || object.size !== expectedSize || object.size < 1 || object.size > maxBytes ||
           bytes.byteLength !== object.size || !matchesImageSignature(bytes, mime)) {
