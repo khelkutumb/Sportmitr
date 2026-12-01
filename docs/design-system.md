@@ -5,7 +5,7 @@ Sportmitr is an India-first, multilingual sports discovery and information produ
 ## Visual system
 - Ground: cool, light neutral surfaces for long reading sessions, with an optional deep navy theme.
 - Primary: navy/blue for navigation and primary actions. Red is reserved for live states and occasional important actions.
-- Typography: Bebas Neue for large display headings; Source Sans 3 for readable interface and body text.
+- Typography: native system UI fonts for body text, with Impact/Arial Narrow fallbacks for display headings. Fonts are not fetched from third-party CDNs.
 - Information hierarchy: participants and scores first, competition/source context second, supporting metadata last. Unknown data is labelled unavailable or unverified.
 - Density: compact enough to scan fixtures and directories, but body copy and controls remain comfortably readable.
 - Motion: brief route transitions and state feedback only; obey reduced-motion preferences. Motion never hides essential content or fabricates live activity.

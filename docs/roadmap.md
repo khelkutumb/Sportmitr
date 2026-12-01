@@ -19,7 +19,7 @@ Status reflects the repository and connected services inspected on 2 December 20
 - [x] Introduce a legible sports-editorial visual system across desktop and mobile.
 - [x] Add a direct account entry in the top navigation.
 - [x] Add the support inbox schema as a source-controlled additive migration and apply it to the connected Supabase project with RLS.
-- [x] Add owner-scoped profile photo uploads through Cloudflare R2; the updated Worker must be deployed before the avatar control works on production.
+- [x] Add owner-scoped profile photo uploads through Cloudflare R2 and deploy the avatar-capable Worker with inherited R2/Supabase bindings.
 
 ## Still required before calling the platform complete
 - [x] Deploy the avatar-capable media Worker as a version inheriting the known-good R2 bucket and Supabase bindings; production origin CORS is configured.
