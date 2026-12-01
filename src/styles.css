@@ -77,3 +77,11 @@ a.entity-card:hover{border-color:#9bb7f2;transform:translateY(-1px)}
 
 .footer-links{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.footer-links a{color:var(--muted)}.footer-links a:hover{color:var(--blue)}
 @media(max-width:760px){.mobile-menu{max-height:72vh;overflow-y:auto;overscroll-behavior:contain}.site-footer{align-items:flex-start}.footer-links{order:3;width:100%;gap:12px}}
+
+
+/* Account and personalisation */
+.user-settings-page{max-width:920px}.user-login-card{max-width:500px}.user-login-card h2{font-size:16px;margin:0 0 7px}.user-login-card>p{font-size:11px;line-height:1.65;color:var(--muted);margin:0 0 16px}
+.user-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.user-setting-link{display:flex;align-items:center;gap:14px;padding:19px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--blue)}.user-setting-link span{display:grid;gap:4px}.user-setting-link strong{font-size:12px;color:var(--text)}.user-setting-link small{font-size:10px;color:var(--muted)}
+.favourite-count{font-size:10px;color:var(--muted)}.favourite-sport-button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);text-align:left}.favourite-sport-button>span{display:flex;align-items:center;gap:9px;min-width:0}.favourite-sport-button strong{font-size:11px;color:var(--text);overflow-wrap:anywhere}.favourite-sport-button.selected{border-color:#9bb7f2;background:var(--blue-soft);color:var(--blue)}.favourite-sport-button:disabled{opacity:.6;cursor:wait}
+.notification-settings{max-width:760px}.notification-option{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid var(--line)}.notification-option>span{display:grid;gap:4px}.notification-option strong{font-size:12px}.notification-option small{font-size:10px;color:var(--muted);line-height:1.5}.notification-option input{width:17px;height:17px;flex:0 0 17px;accent-color:var(--blue)}
+@media(max-width:620px){.user-settings-grid{grid-template-columns:1fr}.user-login-card{padding:20px}}
