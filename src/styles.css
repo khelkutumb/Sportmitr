@@ -584,3 +584,15 @@ body { font-size: 16px; }
     white-space: nowrap;
   }
 }
+
+
+/* Touch and reading-size refinements */
+.icon-button { min-width: 44px; min-height: 44px; justify-content: center; }
+.sidebar-group .nav-link { min-height: 44px; }
+.page-intro p, .detail-description, .article-excerpt {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.search-note, .detail-updated { font-size: 12px; line-height: 1.65; }
+.favourite-sport-button { min-height: 48px; }
+.search-result { min-height: 54px; }
