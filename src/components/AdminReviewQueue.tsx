@@ -80,15 +80,6 @@ export default function AdminReviewQueue({ actorId }: { actorId: string }) {
       }
       if (error) throw error;
 
-      const audit = await client.from("admin_audit_log").insert({
-        actor_id: actorId,
-        action: approve ? "verify" : "reject",
-        entity_type: item.table,
-        entity_id: item.id,
-        after_data: item.table === "matches" ? { verification_status: verificationStatus, is_public: approve } : { verification_status: verificationStatus },
-      });
-      if (audit.error) throw new Error("The status changed, but the audit entry could not be saved: " + audit.error.message);
-
       setNotice(approve ? item.kind + " verified." : item.kind + " rejected.");
       await refresh();
     } catch (error) {
