@@ -1,0 +1,196 @@
+const encoder = new TextEncoder();
+
+const allowedTypes = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif"
+};
+const allowedCategories = new Set(["articles", "athletes", "teams", "competitions"]);
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", ...headers }
+  });
+}
+
+function cors(origin, env) {
+  const allowed = (env.APP_ORIGINS || "").split(",").map((value) => value.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization,Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+function hex(bytes) {
+  return Array.from(new Uint8Array(bytes)).map((value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+function awsEncode(value) {
+  return encodeURIComponent(value).replace(/[!'()*]/g, (character) =>
+    "%" + character.charCodeAt(0).toString(16).toUpperCase()
+  );
+}
+
+async function sha256(value) {
+  return hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
+}
+
+async function hmac(keyBytes, value) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    keyBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)));
+}
+
+async function presignPut(env, key, mime, size) {
+  if (!env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY) {
+    throw new Error("R2 signing credentials are not configured");
+  }
+
+  const date = new Date();
+  const amzDate = date.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const dateStamp = amzDate.slice(0, 8);
+  const scope = dateStamp + "/auto/s3/aws4_request";
+  const host = env.R2_ACCOUNT_ID + ".r2.cloudflarestorage.com";
+  const canonicalUri = "/" + env.R2_BUCKET + "/" + key.split("/").map(awsEncode).join("/");
+  const parameters = [
+    ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
+    ["X-Amz-Credential", env.R2_ACCESS_KEY_ID + "/" + scope],
+    ["X-Amz-Date", amzDate],
+    ["X-Amz-Expires", "300"],
+    ["X-Amz-SignedHeaders", "content-length;content-type;host"]
+  ];
+  const canonicalQuery = parameters
+    .slice()
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([name, value]) => awsEncode(name) + "=" + awsEncode(value))
+    .join("&");
+
+  const signedHeaders = "content-length;content-type;host";
+  const canonicalHeaders =
+    "content-length:" + size + "\n" +
+    "content-type:" + mime + "\n" +
+    "host:" + host + "\n";
+  const canonicalRequest =
+    "PUT\n" + canonicalUri + "\n" + canonicalQuery + "\n" +
+    canonicalHeaders + "\n" + signedHeaders + "\nUNSIGNED-PAYLOAD";
+  const stringToSign =
+    "AWS4-HMAC-SHA256\n" + amzDate + "\n" + scope + "\n" +
+    await sha256(canonicalRequest);
+
+  let signingKey = await hmac(encoder.encode("AWS4" + env.R2_SECRET_ACCESS_KEY), dateStamp);
+  signingKey = await hmac(signingKey, "auto");
+  signingKey = await hmac(signingKey, "s3");
+  signingKey = await hmac(signingKey, "aws4_request");
+  const signature = hex(await hmac(signingKey, stringToSign));
+
+  return "https://" + host + canonicalUri + "?" + canonicalQuery + "&X-Amz-Signature=" + signature;
+}
+
+async function validateUser(request, env) {
+  const authorization = request.headers.get("authorization");
+  if (!authorization || !authorization.toLowerCase().startsWith("bearer ")) return null;
+
+  const response = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
+    headers: {
+      apikey: env.SUPABASE_PUBLISHABLE_KEY,
+      authorization
+    }
+  });
+  if (!response.ok) return null;
+  return await response.json();
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const corsHeaders = cors(origin, env);
+
+    if (request.method === "OPTIONS") {
+      if (!corsHeaders["Access-Control-Allow-Origin"]) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    const url = new URL(request.url);
+
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({ ok: true, service: "sportmitr-media" }, 200, corsHeaders);
+    }
+
+    if (url.pathname.startsWith("/media/public/") && request.method === "GET") {
+      const key = url.pathname.slice("/media/".length);
+      if (key.split("/").some((part) => part === ".." || part === "." || part === "")) {
+        return json({ error: "Invalid object path" }, 400, corsHeaders);
+      }
+
+      const object = await env.R2_MEDIA.get(key);
+      if (!object) return json({ error: "Not found" }, 404, corsHeaders);
+
+      const headers = new Headers();
+      object.writeHttpMetadata(headers);
+      headers.set("etag", object.httpEtag);
+      headers.set("cache-control", "public, max-age=31536000, immutable");
+      headers.set("x-content-type-options", "nosniff");
+      headers.set("content-security-policy", "default-src 'none'; sandbox");
+      for (const [name, value] of Object.entries(corsHeaders)) headers.set(name, value);
+      return new Response(object.body, { headers });
+    }
+
+    if (url.pathname === "/upload-url" && request.method === "POST") {
+      if (!corsHeaders["Access-Control-Allow-Origin"]) {
+        return json({ error: "Origin not allowed" }, 403);
+      }
+
+      const user = await validateUser(request, env);
+      if (!user?.id) return json({ error: "Authentication required" }, 401, corsHeaders);
+
+      const role = user.app_metadata?.role;
+      if (!["admin", "editor", "sports_data_admin"].includes(role)) {
+        return json({ error: "Insufficient role" }, 403, corsHeaders);
+      }
+
+      let input;
+      try {
+        input = await request.json();
+      } catch {
+        return json({ error: "Invalid JSON" }, 400, corsHeaders);
+      }
+
+      const contentType = String(input?.contentType || "").toLowerCase();
+      const extension = allowedTypes[contentType];
+      const size = Number(input?.size);
+      const category = String(input?.category || "");
+
+      if (!extension) return json({ error: "Unsupported image type" }, 415, corsHeaders);
+      if (!Number.isSafeInteger(size) || size < 1 || size > 8388608) {
+        return json({ error: "Image must be between 1 byte and 8 MiB" }, 413, corsHeaders);
+      }
+      if (!allowedCategories.has(category)) return json({ error: "Invalid media category" }, 400, corsHeaders);
+
+      const objectKey = "public/" + category + "/" + crypto.randomUUID() + "." + extension;
+      try {
+        const uploadUrl = await presignPut(env, objectKey, contentType, size);
+        return json({
+          uploadUrl,
+          objectKey,
+          expiresIn: 300,
+          headers: { "Content-Type": contentType, "Content-Length": String(size) }
+        }, 200, corsHeaders);
+      } catch {
+        return json({ error: "Upload signing is not configured" }, 503, corsHeaders);
+      }
+    }
+
+    return json({ error: "Not found" }, 404, corsHeaders);
+  }
+};
