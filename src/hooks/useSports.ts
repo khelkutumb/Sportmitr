@@ -7,10 +7,11 @@ export function useSports(){
   const [source,setSource]=useState<"local"|"database">("local");
   const [loading,setLoading]=useState(Boolean(supabase));
   useEffect(()=>{
-    if(!supabase)return;
+    const client = supabase;
+    if(!client)return;
     let active=true;
     const load=async()=>{
-      const {data,error}=await supabase.from("sports").select("slug,name,description,category").eq("is_active",true).order("display_order");
+      const {data,error}=await client.from("sports").select("slug,name,description,category").eq("is_active",true).order("display_order");
       if(!active)return;
       if(error){setLoading(false);return;}
       const rows=(data??[]) as unknown as DbSport[];
