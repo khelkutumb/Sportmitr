@@ -282,10 +282,11 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
             <div className="profile-avatar-copy">
               <strong>Profile photo</strong>
               <span>JPEG, PNG, WebP or AVIF · up to 8 MiB</span>
+              <span className="profile-avatar-privacy">Public image URL: anyone with the link can view this photo.</span>
               <label className="profile-avatar-button" htmlFor="profile-avatar-input">
                 <Camera size={16}/> {uploadingAvatar ? "Uploading…" : "Choose photo"}
               </label>
-              <input id="profile-avatar-input" className="profile-avatar-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => void uploadAvatar(event)} disabled={uploadingAvatar}/>
+              <input id="profile-avatar-input" className="profile-avatar-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="Choose a profile photo" onChange={(event) => void uploadAvatar(event)} disabled={uploadingAvatar}/>
             </div>
           </div>
           <label>Display name<input type="text" maxLength={60} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="How should we address you?"/></label>

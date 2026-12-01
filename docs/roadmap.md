@@ -22,10 +22,11 @@ Status reflects the repository and connected services inspected on 2 December 20
 - [x] Add owner-scoped profile photo uploads through Cloudflare R2; the updated Worker must be deployed before the avatar control works on production.
 
 ## Still required before calling the platform complete
-- [ ] Deploy the updated media Worker with its existing R2 and Supabase secret bindings, then verify authenticated user avatar uploads and production CORS.
+- [x] Deploy the avatar-capable media Worker as a version inheriting the known-good R2 bucket and Supabase bindings; production origin CORS is configured.
+- [ ] Complete a signed-in browser upload test from the production account page and verify the resulting public R2 URL.
 - [ ] Account deletion and privacy-request execution through a trusted server-side workflow; never expose a service-role key in the browser.
 - [ ] Actual email/push notification delivery, provider configuration, opt-in/out and delivery logs. Current notification settings are preferences only.
-- [ ] Configure and test Supabase email templates, custom SMTP, redirect allow-list and abuse protection for login, signup and password recovery.
+- [ ] Configure and test Supabase email templates, SMTP delivery, redirect allow-list and abuse protection for login, signup and password recovery.
 - [ ] Add server-side rate limiting/anti-spam protection to public support submissions.
 - [ ] Build a scheduled, source-specific ingestion pipeline using only sources whose terms allow the intended public/commercial display. Do not scrape or use paid tiers/trials.
 - [ ] Reconcile staged 2026 data before publication; imported rows remain pending and are not a live feed.

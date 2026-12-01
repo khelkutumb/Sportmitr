@@ -6,15 +6,15 @@ type PageContent = { title: string; intro: string; sections: { heading: string; 
 const pages: Record<string, PageContent> = {
   help: { title: "Help Centre", intro: "Find guidance for using Sportmitr. If something is not working, contact the team with the details below.", sections: [
     { heading: "Finding sports information", body: "Use the sports directory and search to explore sports, athletes, teams, competitions and available match information. Information is shown only when it has been added to Sportmitr." },
-    { heading: "Your account", body: "Sign in using the secure email link on the Account page. You can update your display name, language, favourite sports and notification preferences after signing in." },
+    { heading: "Your account", body: "Sign in with your password or request a secure email sign-in link from the Account page. New users can create an account and confirm their email. You can update your display name, profile photo, language and favourite sports after signing in. Notification preferences can be saved, but push and custom email alerts are not yet delivered." },
     { heading: "Corrections and reports", body: "If you find incorrect, outdated or potentially infringing content, use the Report a Problem page and include the page address and supporting details." }
   ]},
   faq: { title: "Frequently asked questions", intro: "Answers to common questions about Sportmitr.", sections: [
     { heading: "Are all scores live?", body: "No. Live scores are available only when a verified sports-data provider is connected and the relevant feed is operating. Empty states do not represent live results." },
-    { heading: "Where do player photographs come from?", body: "Sportmitr may display permitted images directly from their external source URLs. Externally sourced player images are not copied into Sportmitr's R2 storage. A placeholder is used when a permitted image is unavailable." },
+    { heading: "Where do player photographs come from?", body: "Sportmitr may display permitted player images directly from their external source URLs. Externally sourced player images are not copied into Sportmitr's R2 storage. A placeholder is used when a permitted image is unavailable. Member profile photos are different: they are uploaded to Sportmitr's public R2 media path, so anyone with the image URL can view them." },
     { heading: "Can I save favourites?", body: "Sign in and use the Favourites page to save the sports currently supported by your account." },
     { heading: "How do I report incorrect information?", body: "Use Report a Problem and include the relevant URL, what appears incorrect, and a reliable source if available." },
-    { heading: "How do I delete my account?", body: "Contact Sportmitr support to request account deletion. Self-service deletion is not yet available, so do not treat this page as confirmation that an account has been deleted." }
+    { heading: "How do I delete my account?", body: "Use Contact Sportmitr to request account deletion. The request is recorded for the support team; self-service deletion and a verified deletion-completion workflow are not yet available. Submitting a request does not itself delete the account." }
   ]},
   contact: { title: "Contact Sportmitr", intro: "For support, corrections, partnerships or general enquiries, send a message to the Sportmitr team.", sections: [
     { heading: "What to include", body: "Include the page URL, a short description, your preferred reply address and any relevant source links. Do not send passwords, one-time codes or private credentials." }
@@ -28,7 +28,7 @@ const pages: Record<string, PageContent> = {
   ]},
   cookies: { title: "Cookie policy", intro: "This page explains the intended use of browser storage and similar technologies in Sportmitr.", sections: [
     { heading: "Essential storage", body: "Sportmitr uses browser storage for necessary preferences such as the selected colour theme. Authentication providers may use storage to maintain secure sessions." },
-    { heading: "Analytics and advertising", body: "Analytics and advertising integrations are not confirmed as active in the current release. This policy must be reviewed and updated before such services are enabled." },
+    { heading: "Analytics and advertising", body: "Sportmitr does not currently declare analytics or advertising integrations as active. Essential browser storage is used for authentication sessions and user interface preferences. This policy must be reviewed and updated before analytics or advertising services are enabled." },
     { heading: "Your choices", body: "You can clear browser storage through your browser settings. Clearing authentication storage may sign you out." }
   ]},
   copyright: { title: "Copyright and content policy", intro: "Sportmitr aims to respect intellectual property rights and identify the source of third-party information and media.", sections: [
@@ -44,14 +44,14 @@ const pages: Record<string, PageContent> = {
     { heading: "Third-party links and media", body: "External links and image sources are controlled by their respective operators. Their availability and terms may change." }
   ]},
   privacy: { title: "Privacy information", intro: "Sportmitr is designed to collect only information needed to provide account and preference features. This summary is not a substitute for a reviewed, jurisdiction-specific privacy notice.", sections: [
-    { heading: "Account information", body: "When you use account features, authentication and profile information may be processed by the configured Supabase service. Favourite sports and preferences are associated with your account." },
-    { heading: "Your requests", body: "For access, correction or deletion requests, contact Sportmitr support. Account deletion workflows and a complete privacy-request process still need implementation and verification." },
+    { heading: "Account information", body: "When you use account features, your email address, authentication records, display name, optional profile photo URL, saved favourites and language or notification preferences may be processed by the configured Supabase service. Do not place sensitive personal information in your display name or profile photo." },
+    { heading: "Your requests", body: "Contact Sportmitr support for access, correction or deletion requests. Messages submitted through the support form are stored in the Sportmitr support inbox so the team can respond. A complete self-service privacy-request and account deletion workflow still needs implementation and verification." },
     { heading: "Before public launch", body: "The operator's legal identity, contact details, retention periods, data-processing purposes, cookie/analytics disclosures and applicable Indian privacy-law notices must be completed and reviewed before production launch." }
   ]},
   terms: { title: "Terms of use", intro: "These are preliminary usage guidelines for the Sportmitr development release, not final legal terms.", sections: [
     { heading: "Use of the service", body: "Use Sportmitr lawfully. Do not attempt to disrupt the service, bypass access controls, submit harmful content or misuse other users' information." },
     { heading: "Information and availability", body: "Sports information may be delayed, incomplete or subject to third-party rights and provider terms. Do not rely on it as an official result unless confirmed by the governing source." },
-    { heading: "Final legal review required", body: "The operating entity, governing law, liability terms, dispute process, user-content rules and contact details must be completed and reviewed by qualified counsel before these terms are treated as binding." }
+    { heading: "Final legal review required", body: "The operating entity, governing law, liability terms, dispute process, user-content rules, age requirements and contact details must be completed and reviewed by qualified counsel before these terms are treated as binding." }
   ]},
   about: { title: "About Sportmitr", intro: "Sportmitr is being built as a practical sports companion for fans to discover sports, follow competitions and explore athletes, teams, results and stories.", sections: [
     { heading: "Our approach", body: "We aim to present sports information clearly, identify sources, support English and Hindi, and make the experience work well on mobile devices." },

@@ -601,7 +601,7 @@ body { font-size: 16px; }
 
 /* Sportmitr visual system — sports editorial, clear scorelines, calm utility */
 :root {
-  font-family:"Source Sans 3",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:#122033;background:#f3f6fa;font-synthesis:none;text-rendering:optimizeLegibility;
   --bg:#f3f6fa;--surface:#fff;--surface-soft:#f7f9fc;--text:#122033;--muted:#536277;
   --line:#dfe6ef;--blue:#244c86;--blue-soft:#eaf0f8;--nav:#0e2038;
@@ -625,8 +625,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sidebar{width:258px;padding:26px 16px 18px;background:var(--nav);border-right:1px solid rgba(255,255,255,.07)}
 .brand-lockup{padding:0 10px 30px}
 .brand-mark{background:#c83f3b;border-radius:11px;box-shadow:none}
-.brand-lockup strong{font-family:"Bebas Neue",Impact,sans-serif;font-size:27px;letter-spacing:.7px;line-height:1}
-.brand-lockup small{font-family:"Source Sans 3",sans-serif;font-size:12px;color:#bdcbe0}
+.brand-lockup strong{font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif;font-size:27px;letter-spacing:.7px;line-height:1}
+.brand-lockup small{font-family:system-ui,sans-serif;font-size:12px;color:#bdcbe0}
 .sidebar-nav{gap:18px}
 .sidebar-group{display:grid;gap:7px}
 .sidebar-group-title{margin:0;padding:0 12px;color:#91a4bf;font-size:10px;font-weight:800;letter-spacing:1.15px}
@@ -649,11 +649,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .footer-links a{color:var(--muted)}
 .footer-links a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .page-intro{padding:8px 0 22px}
-.page-intro h1,.admin-page-heading h1,.not-found h1{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(36px,4vw,52px);font-weight:400;letter-spacing:.2px;line-height:1;margin:0 0 11px}
+.page-intro h1,.admin-page-heading h1,.not-found h1{font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif;font-size:clamp(36px,4vw,52px);font-weight:400;letter-spacing:.2px;line-height:1;margin:0 0 11px}
 .page-intro p,.detail-description,.article-excerpt{max-width:68ch;font-size:16px;line-height:1.65;color:var(--muted)}
 .content-card,.match-card,.match-tile,.upcoming-list,.home-stories,.entity-card,.sport-v2-card,.sport-card{border-color:var(--line);border-radius:13px;box-shadow:var(--shadow)}
 .content-card{padding:clamp(18px,2vw,26px)}
-.section-heading h2,.home-section-head h2,.admin-section-title h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.2px;font-size:27px}
+.section-heading h2,.home-section-head h2,.admin-section-title h2{font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif;font-weight:400;letter-spacing:.2px;font-size:27px}
 .search-hint,.search-note{color:var(--muted);font-size:14px;line-height:1.6}
 .search-input-wrap{height:58px;border-radius:10px}
 .search-input-wrap input{font-size:16px}
@@ -694,7 +694,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .home-welcome{min-height:300px;padding:clamp(28px,4vw,52px);border-radius:15px;background:#102846;box-shadow:none;color:#fff}
 .welcome-copy{max-width:620px}
 .welcome-date{color:#c1d1e5;font-size:14px}
-.welcome-copy h1{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(42px,5vw,64px);font-weight:400;letter-spacing:.2px;line-height:.98;margin:14px 0 12px;max-width:12ch}
+.welcome-copy h1{font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif;font-size:clamp(42px,5vw,64px);font-weight:400;letter-spacing:.2px;line-height:.98;margin:14px 0 12px;max-width:12ch}
 .welcome-copy p{max-width:52ch;font-size:16px;color:#d5e1ef;line-height:1.55}
 .welcome-actions{margin-top:25px;gap:11px}
 .welcome-primary,.welcome-secondary{min-height:48px;padding:12px 17px;border-radius:8px;font-size:14px}
@@ -751,7 +751,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-back-link:hover{color:var(--blue)}
 .auth-brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:10px;background:var(--nav);color:#ff8a80;margin-bottom:25px}
 .auth-brand-mark svg{width:26px;height:26px}
-.auth-panel h1{max-width:15ch;margin:0 0 10px;font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(38px,4vw,52px);font-weight:400;line-height:1;letter-spacing:.2px}
+.auth-panel h1{max-width:15ch;margin:0 0 10px;font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif;font-size:clamp(38px,4vw,52px);font-weight:400;line-height:1;letter-spacing:.2px}
 .auth-intro{max-width:48ch;color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 28px}
 .auth-form{display:grid;gap:17px;max-width:450px}
 .auth-form label{display:grid;gap:7px;font-size:14px;font-weight:700}
@@ -772,7 +772,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-aside{display:flex;flex-direction:column;justify-content:center;padding:46px;background:var(--nav);color:#fff}
 .auth-aside-rule{width:56px;height:4px;background:#d85a54;margin-bottom:25px}
 .auth-aside-kicker{color:#bdcbe0;font-size:11px;font-weight:800;letter-spacing:1.5px}
-.auth-aside h2{max-width:11ch;font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(38px,4vw,55px);font-weight:400;letter-spacing:.3px;line-height:.98;margin:7px 0 13px}
+.auth-aside h2{max-width:11ch;font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif;font-size:clamp(38px,4vw,55px);font-weight:400;letter-spacing:.3px;line-height:.98;margin:7px 0 13px}
 .auth-aside>p:not(.auth-aside-kicker){color:#c4d1e2;font-size:16px;line-height:1.6;max-width:36ch}
 .auth-aside-list{display:grid;gap:15px;margin-top:30px;color:#e2ebf5;font-size:14px}
 .auth-aside-list span{display:flex;align-items:center;gap:10px}
@@ -813,5 +813,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .profile-avatar-button{display:inline-flex;align-items:center;gap:7px;min-height:40px;margin-top:4px;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
 .profile-avatar-button:hover{border-color:var(--blue);color:var(--blue)}
 .profile-avatar-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
-.profile-avatar-input:focus-visible+.profile-avatar-button{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:3px}
+.profile-avatar-copy:focus-within .profile-avatar-button{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:3px}
 @media(max-width:420px){.profile-avatar-editor{align-items:flex-start;gap:12px}.profile-avatar-preview{width:64px;height:64px;flex-basis:64px}}
+
+.profile-avatar-privacy{max-width:34ch;color:var(--muted);font-size:12px;line-height:1.45}
