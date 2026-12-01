@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import type { FormEvent } from "react";
-import { Bell, Check, Heart, LogOut, Mail, ShieldCheck, Star } from "lucide-react";
+import type { ChangeEvent, FormEvent } from "react";
+import { Bell, Camera, Check, Heart, LogOut, Mail, ShieldCheck, Star, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { uploadSportmitrImage } from "../lib/media";
 
 type FavouriteType = "sport" | "athlete" | "team" | "competition" | "article";
 type FavouriteRow = { id: string; entity_id: string; entity_type: FavouriteType };
@@ -39,6 +40,8 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
   const [checking, setChecking] = useState(Boolean(client));
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [preferredLanguage, setPreferredLanguage] = useState<"en" | "hi">(language);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,11 +59,13 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
     void client.auth.getSession().then(({ data }) => {
       if (active) {
         setSession(data.session);
+        setAvatarUrl(String(data.session?.user.user_metadata?.avatar_url ?? ""));
         setChecking(false);
       }
     });
     const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
+      setAvatarUrl(String(nextSession?.user.user_metadata?.avatar_url ?? ""));
       setChecking(false);
     });
     return () => {
@@ -143,6 +148,26 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
     });
     setSending(false);
     setMessage(error ? error.message : "Check your inbox for the secure Sportmitr sign-in link.");
+  }
+
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!client || !session || !file || uploadingAvatar) return;
+    setUploadingAvatar(true);
+    setMessage("");
+    try {
+      const uploaded = await uploadSportmitrImage(file, "avatars");
+      const { error } = await client.auth.updateUser({ data: { avatar_url: uploaded.url } });
+      if (error) throw error;
+      setAvatarUrl(uploaded.url);
+      setMessage("Your profile photo has been updated.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update your profile photo. Please try again.");
+    } finally {
+      setUploadingAvatar(false);
+      input.value = "";
+    }
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
@@ -231,6 +256,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
           </form>
           {message && <p className="admin-notice" role="status">{message}</p>}
           <small className="admin-security-note"><ShieldCheck size={13}/> Your saved preferences are private to your account.</small>
+          <div className="auth-route-links"><Link to="/login">Sign in with a password</Link><Link to="/signup">Create a new account</Link></div>
         </section>
       </div>
     );
@@ -249,6 +275,20 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
         <>
         <form className="content-card admin-form user-profile-form" onSubmit={saveProfile}>
           <div className="section-heading"><div><span className="eyebrow">YOUR PROFILE</span><h2>Profile details</h2></div></div>
+          <div className="profile-avatar-editor">
+            <div className="profile-avatar-preview">
+              {avatarUrl ? <img src={avatarUrl} alt="Your profile"/> : <UserRound size={34} aria-hidden="true"/>}
+            </div>
+            <div className="profile-avatar-copy">
+              <strong>Profile photo</strong>
+              <span>JPEG, PNG, WebP or AVIF · up to 8 MiB</span>
+              <span className="profile-avatar-privacy">Public image URL: anyone with the link can view this photo.</span>
+              <label className="profile-avatar-button" htmlFor="profile-avatar-input">
+                <Camera size={16}/> {uploadingAvatar ? "Uploading…" : "Choose photo"}
+              </label>
+              <input id="profile-avatar-input" className="profile-avatar-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="Choose a profile photo" onChange={(event) => void uploadAvatar(event)} disabled={uploadingAvatar}/>
+            </div>
+          </div>
           <label>Display name<input type="text" maxLength={60} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="How should we address you?"/></label>
           <label>Preferred language<select value={preferredLanguage} onChange={(event) => setPreferredLanguage(event.target.value === "hi" ? "hi" : "en")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
           <button className="admin-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>

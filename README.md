@@ -1,30 +1,37 @@
 # Sportmitr
 
-Sportmitr is an India-first, multilingual sports discovery and information platform.
+Sportmitr is an India-first, English/Hindi sports discovery and information platform for following sports, teams, athletes, competitions, fixtures, results and stories.
 
 ## Product principles
-- Verified information only: fixtures, results, statistics and records are never fabricated.
-- Sport-neutral core model: team and individual sports coexist without forcing one sport's data format onto another.
-- Source provenance: production facts carry a source and update timestamp.
-- Secure by default: public users cannot edit official sports data; privileged credentials stay server-side.
-- English and Hindi are first-class product languages.
+- **Verified facts only:** do not invent fixtures, results, rankings, statistics or match events.
+- **Source provenance:** public sports facts must have a source that permits the intended public display, plus attribution and freshness information.
+- **Sport-neutral:** team and individual sports coexist without forcing one sport's scoring or roster model onto another.
+- **India-first and multilingual:** responsive, mobile-first UX with English and Hindi support.
+- **Secure by default:** Supabase publishable key only in the browser; privileged roles are trusted app metadata claims; private data uses RLS.
+- **Media rights:** use externally hosted athlete images only when permitted, and never copy third-party player images into R2.
 
-## Current phase
-The Phase 1 foundation includes React, TypeScript, Vite, Tailwind CSS, routed page shells, responsive navigation, English/Hindi switching, and a configurable sports registry. Database, authentication, licensed data feeds, R2 upload signing and production deployment are staged behind reviewed configuration. No real match data is bundled.
+## Stack
+- React 19, TypeScript, Vite, React Router and Motion.
+- Supabase Auth + PostgreSQL with Row Level Security.
+- Cloudflare Pages for the frontend; Cloudflare Workers + R2 for media handling.
 
-## Getting started
-```bash
+## Local development
+~~~bash
 npm install
 npm run dev
-```
+~~~
 
-Create a local .env from .env.example only when connecting the backend.
+Configure local values using the .env.example file. Never put a Supabase service-role key, R2 secret, or Cloudflare API token in a VITE_* variable or Git.
 
-## Quality checks
-```bash
+## Quality gates
+~~~bash
 npm run typecheck
 npm run lint
+npm test
 npm run build
-```
+~~~
 
-See docs/architecture.md and docs/roadmap.md.
+Read docs/design-system.md, docs/architecture.md, docs/security-operations.md and docs/roadmap.md.
+
+## Release caution
+The existence of a route is not proof that its delivery channel, data source, legal process or account lifecycle is operational. Check the roadmap before describing the platform as complete.

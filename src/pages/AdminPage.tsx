@@ -6,6 +6,7 @@ import { Activity, BookOpen, CheckCircle2, ClipboardList, Database, LogOut, Shie
 import EmptyState from "../components/EmptyState";
 import AdminDataManager from "../components/AdminDataManager";
 import AdminReviewQueue from "../components/AdminReviewQueue";
+import AdminSupportInbox from "../components/AdminSupportInbox";
 import { supabase } from "../lib/supabase";
 
 type Role = "admin" | "sports_data_admin" | "editor";
@@ -271,6 +272,7 @@ export default function AdminPage() {
 
       {canManageSports && <AdminDataManager />}
       {canManageSports && <AdminReviewQueue />}
+      {canManageSports && <AdminSupportInbox />}
 
       {canManageSports && (
         <section className="content-card admin-section">

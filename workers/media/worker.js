@@ -6,7 +6,7 @@ const allowedTypes = {
   "image/webp": "webp",
   "image/avif": "avif"
 };
-const allowedCategories = new Set(["articles", "athletes", "teams", "competitions"]);
+const allowedCategories = new Set(["articles", "athletes", "teams", "competitions", "avatars"]);
 const maxBytes = 8 * 1024 * 1024;
 
 function json(data, status = 200, headers = {}) {
@@ -110,6 +110,11 @@ function hasMediaRole(user) {
   return ["admin", "editor", "sports_data_admin"].includes(user?.app_metadata?.role);
 }
 
+export function canUploadCategory(user, category) {
+  if (!user?.id || !allowedCategories.has(category)) return false;
+  return category === "avatars" || hasMediaRole(user);
+}
+
 export function matchesImageSignature(bytes, mime) {
   const startsWith = (values) => values.every((value, index) => bytes[index] === value);
   const ascii = (start, length) => String.fromCharCode(...bytes.slice(start, start + length));
@@ -161,7 +166,6 @@ export default {
       if (!corsHeaders["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403);
       const user = await validateUser(request, env);
       if (!user?.id) return json({ error: "Authentication required" }, 401, corsHeaders);
-      if (!hasMediaRole(user)) return json({ error: "Insufficient role" }, 403, corsHeaders);
 
       let input;
       try { input = await request.json(); }
@@ -177,6 +181,7 @@ export default {
         return json({ error: "Image must be between 1 byte and 8 MiB" }, 413, corsHeaders);
       }
       if (!allowedCategories.has(category)) return json({ error: "Invalid media category" }, 400, corsHeaders);
+      if (!canUploadCategory(user, category)) return json({ error: "Insufficient role" }, 403, corsHeaders);
       if (!env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY) {
         return json({ error: "R2 signing credentials are not configured" }, 503, corsHeaders);
       }
@@ -195,7 +200,6 @@ export default {
       if (!corsHeaders["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403);
       const user = await validateUser(request, env);
       if (!user?.id) return json({ error: "Authentication required" }, 401, corsHeaders);
-      if (!hasMediaRole(user)) return json({ error: "Insufficient role" }, 403, corsHeaders);
 
       let input;
       try { input = await request.json(); }
@@ -204,7 +208,7 @@ export default {
       const objectKey = String(input?.objectKey || "");
       const category = String(input?.category || "");
       const expectedSize = Number(input?.expectedSize);
-      if (!allowedCategories.has(category) || !Number.isSafeInteger(expectedSize) || expectedSize < 1 || expectedSize > maxBytes ||
+      if (!canUploadCategory(user, category) || !Number.isSafeInteger(expectedSize) || expectedSize < 1 || expectedSize > maxBytes ||
           !objectKey.startsWith("staging/" + user.id + "/") ||
           objectKey.split("/").some((part) => part === ".." || part === "." || part === "")) {
         return json({ error: "Invalid upload reference" }, 400, corsHeaders);
@@ -221,7 +225,9 @@ export default {
         return json({ error: "Uploaded image failed content and size verification and was removed" }, 415, corsHeaders);
       }
 
-      const publicKey = "public/" + category + "/" + crypto.randomUUID() + "." + extension;
+      const publicKey = category === "avatars"
+        ? "public/avatars/" + user.id + "/" + crypto.randomUUID() + "." + extension
+        : "public/" + category + "/" + crypto.randomUUID() + "." + extension;
       await env.R2_MEDIA.put(publicKey, bytes, {
         httpMetadata: {
           contentType: mime,
