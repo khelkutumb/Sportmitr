@@ -1,0 +1,3 @@
+import {Database,ShieldCheck} from "lucide-react";
+import {useTranslation} from "react-i18next";
+export default function EmptyState({title,body,compact=false}:{title?:string;body?:string;compact?:boolean}){const {t}=useTranslation();return <div className={compact?"empty-state compact":"empty-state"}><div className="empty-icon"><Database size={21}/></div><div><h3>{title??t("common.noDataTitle")}</h3><p>{body??t("common.noDataBody")}</p><span className="empty-source"><ShieldCheck size={13}/>{t("common.verifiedOnly")}</span></div></div>;}

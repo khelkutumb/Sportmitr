@@ -1,0 +1,4 @@
+import {useParams} from "react-router-dom";
+import EmptyState from "../components/EmptyState";
+const labels={sport:"Sport",athlete:"Athlete",team:"Team",tournament:"Tournament",match:"Match",article:"Article"};
+export default function EntityPlaceholderPage({entity}:{entity:keyof typeof labels}){const {slug}=useParams();const title=(slug??"").split("-").filter(Boolean).map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(" ");return <div className="standard-page"><div className="page-intro"><span className="eyebrow">{labels[entity].toUpperCase()}</span><h1>{title||labels[entity]}</h1><p>This page will show verified {labels[entity].toLowerCase()} information, source details and the relevant sport-specific data.</p></div><div className="content-card directory-card"><EmptyState/></div></div>;}
