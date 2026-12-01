@@ -20,7 +20,8 @@ const titles: Record<DetailEntity, { en: string; hi: string }> = {
 };
 
 function record(value: unknown): DetailRecord {
-  return value && typeof value === "object" && !Array.isArray(value) ? value as DetailRecord : {};
+  if (Array.isArray(value)) return record(value[0]);
+  return value && typeof value === "object" ? value as DetailRecord : {};
 }
 
 function localText(value: unknown, language: string): string {
@@ -54,7 +55,7 @@ function list(value: unknown): DetailRecord[] {
 }
 
 function sourceOf(row: DetailRecord): DetailSource {
-  const value = row.source;
+  const value = Array.isArray(row.source) ? row.source[0] : row.source;
   return value && typeof value === "object" ? value as DetailSource : null;
 }
 
@@ -157,6 +158,12 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
   const articleExcerpt = readable(item.excerpt, language);
   const birthDate = readable(item.birth_date, language);
   const updatedAt = readable(item.updated_at, language);
+  const matchSportData = record(item.sport_data);
+  const matchLocalDate = typeof matchSportData.source_local_date === "string" ? matchSportData.source_local_date : "";
+  const matchLocalTime = typeof matchSportData.source_local_time === "string" ? matchSportData.source_local_time : "";
+  const matchTimezone = typeof matchSportData.source_timezone_offset === "string" ? matchSportData.source_timezone_offset : "source time";
+  const matchDateValue = matchLocalDate ? `${matchLocalDate}T12:00:00Z` : String(item.scheduled_at ?? "");
+  const matchDateLabel = matchDateValue ? new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(matchDateValue)) : "Schedule not published";
 
   return (
     <div className="standard-page detail-page">
@@ -190,7 +197,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
             </div>
           )}
           <div className="detail-meta">
-            <span><CalendarDays size={14}/>{readable(item.scheduled_at, language) || "Schedule not published"}</span>
+            <span><CalendarDays size={14}/>{matchDateLabel}{matchLocalTime ? ` · ${matchLocalTime} (${matchTimezone})` : ""}</span>
             {Object.keys(venue).length > 0 && <span><MapPin size={14}/>{readable(venue, language)}</span>}
           </div>
           {resultText && <p className="detail-description">{resultText}</p>}
