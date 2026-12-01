@@ -1,0 +1,15 @@
+import {ArrowRight,CalendarClock,ChevronRight,CircleDot,Medal,Newspaper,Trophy} from "lucide-react";
+import {Link} from "react-router-dom";
+import {useTranslation} from "react-i18next";
+import EmptyState from "../components/EmptyState";
+import SectionHeading from "../components/SectionHeading";
+import {sports} from "../data/sports";
+export default function HomePage(){const {t,i18n}=useTranslation();const hindi=i18n.resolvedLanguage?.startsWith("hi");return <div className="home-page">
+<section className="hero-panel"><div className="hero-copy"><span className="hero-eyebrow"><span className="hero-dot"/> {t("home.eyebrow")}</span><h1>{t("home.title")}</h1><p>{t("home.subtitle")}</p><Link to="/sports" className="primary-link">{t("home.explore")} <ArrowRight size={17}/></Link></div><div className="hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-ball"><CircleDot size={62} strokeWidth={1.2}/></div><span className="hero-chip chip-one">CRICKET</span><span className="hero-chip chip-two">HOCKEY</span><span className="hero-chip chip-three">BADMINTON</span></div></section>
+<div className="home-grid">
+<section className="content-card"><SectionHeading title={t("home.liveTitle")} eyebrow="MATCH CENTRE" to="/live" action={t("home.viewAll")}/><EmptyState compact body={t("home.empty")}/></section>
+<section className="content-card"><SectionHeading title={t("home.upcomingTitle")} eyebrow="FIXTURES" to="/upcoming" action={t("home.viewAll")}/><EmptyState compact body={t("home.empty")}/></section>
+<section className="content-card"><SectionHeading title={t("home.newsTitle")} eyebrow="THE SPORTMITR DESK" to="/news" action={t("home.viewAll")}/><EmptyState compact body={t("home.empty")}/></section>
+<section className="content-card"><SectionHeading title={t("home.recordsTitle")} eyebrow="SPORTING HISTORY" to="/records" action={t("home.viewAll")}/><EmptyState compact body={t("home.empty")}/></section></div>
+<section className="sports-section"><SectionHeading title={t("home.sportsTitle")} eyebrow="EXPLORE" to="/sports" action={t("home.viewAll")}/><div className="sports-grid">{sports.slice(0,8).map((sport,index)=><Link to={"/sports/"+sport.slug} className="sport-card" key={sport.slug}><span className={"sport-symbol sport-symbol-"+(index%4)}>{sport.name.slice(0,1)}</span><span className="sport-card-text"><strong>{hindi?sport.hindiName:sport.name}</strong><small>{sport.category==="team"?"Team sport":"Individual sport"}</small></span><ChevronRight size={17} className="sport-arrow"/></Link>)}</div></section>
+<section className="quick-links"><Link to="/calendar"><CalendarClock size={18}/><span>Sports calendar</span><ArrowRight size={16}/></Link><Link to="/achievements"><Medal size={18}/><span>Indian achievements</span><ArrowRight size={16}/></Link><Link to="/articles"><Newspaper size={18}/><span>Stories & analysis</span><ArrowRight size={16}/></Link><Link to="/tournaments"><Trophy size={18}/><span>Tournaments</span><ArrowRight size={16}/></Link></section></div>;}

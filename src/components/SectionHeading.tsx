@@ -1,2 +1,0 @@
-import {Link} from "react-router-dom";
-export default function SectionHeading({title,eyebrow,to,action}:{title:string;eyebrow?:string;to?:string;action?:string}){return <div className="section-heading"><div>{eyebrow&&<span className="eyebrow">{eyebrow}</span>}<h2>{title}</h2></div>{to&&action&&<Link to={to} className="text-link">{action} <span aria-hidden="true">→</span></Link>}</div>;}
