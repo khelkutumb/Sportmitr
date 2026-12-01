@@ -7,6 +7,7 @@ const allowedTypes = {
   "image/avif": "avif"
 };
 const allowedCategories = new Set(["articles", "athletes", "teams", "competitions"]);
+const maxBytes = 8 * 1024 * 1024;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -52,13 +53,13 @@ async function hmac(keyBytes, value) {
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)));
 }
 
-async function presignPut(env, key, mime, size) {
+async function presignPut(env, key, mime) {
   if (!env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY) {
     throw new Error("R2 signing credentials are not configured");
   }
 
-  const date = new Date();
-  const amzDate = date.toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const dateStamp = amzDate.slice(0, 8);
   const scope = dateStamp + "/auto/s3/aws4_request";
   const host = env.R2_ACCOUNT_ID + ".r2.cloudflarestorage.com";
@@ -68,7 +69,7 @@ async function presignPut(env, key, mime, size) {
     ["X-Amz-Credential", env.R2_ACCESS_KEY_ID + "/" + scope],
     ["X-Amz-Date", amzDate],
     ["X-Amz-Expires", "300"],
-    ["X-Amz-SignedHeaders", "content-length;content-type;host"]
+    ["X-Amz-SignedHeaders", "content-type;host"]
   ];
   const canonicalQuery = parameters
     .slice()
@@ -76,11 +77,8 @@ async function presignPut(env, key, mime, size) {
     .map(([name, value]) => awsEncode(name) + "=" + awsEncode(value))
     .join("&");
 
-  const signedHeaders = "content-length;content-type;host";
-  const canonicalHeaders =
-    "content-length:" + size + "\n" +
-    "content-type:" + mime + "\n" +
-    "host:" + host + "\n";
+  const signedHeaders = "content-type;host";
+  const canonicalHeaders = "content-type:" + mime + "\n" + "host:" + host + "\n";
   const canonicalRequest =
     "PUT\n" + canonicalUri + "\n" + canonicalQuery + "\n" +
     canonicalHeaders + "\n" + signedHeaders + "\nUNSIGNED-PAYLOAD";
@@ -102,13 +100,14 @@ async function validateUser(request, env) {
   if (!authorization || !authorization.toLowerCase().startsWith("bearer ")) return null;
 
   const response = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
-    headers: {
-      apikey: env.SUPABASE_PUBLISHABLE_KEY,
-      authorization
-    }
+    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization }
   });
   if (!response.ok) return null;
   return await response.json();
+}
+
+function hasMediaRole(user) {
+  return ["admin", "editor", "sports_data_admin"].includes(user?.app_metadata?.role);
 }
 
 export default {
@@ -134,7 +133,9 @@ export default {
       }
 
       const object = await env.R2_MEDIA.get(key);
-      if (!object) return json({ error: "Not found" }, 404, corsHeaders);
+      if (!object || object.customMetadata?.verified !== "true") {
+        return json({ error: "Not found" }, 404, corsHeaders);
+      }
 
       const headers = new Headers();
       object.writeHttpMetadata(headers);
@@ -147,24 +148,14 @@ export default {
     }
 
     if (url.pathname === "/upload-url" && request.method === "POST") {
-      if (!corsHeaders["Access-Control-Allow-Origin"]) {
-        return json({ error: "Origin not allowed" }, 403);
-      }
-
+      if (!corsHeaders["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403);
       const user = await validateUser(request, env);
       if (!user?.id) return json({ error: "Authentication required" }, 401, corsHeaders);
-
-      const role = user.app_metadata?.role;
-      if (!["admin", "editor", "sports_data_admin"].includes(role)) {
-        return json({ error: "Insufficient role" }, 403, corsHeaders);
-      }
+      if (!hasMediaRole(user)) return json({ error: "Insufficient role" }, 403, corsHeaders);
 
       let input;
-      try {
-        input = await request.json();
-      } catch {
-        return json({ error: "Invalid JSON" }, 400, corsHeaders);
-      }
+      try { input = await request.json(); }
+      catch { return json({ error: "Invalid JSON" }, 400, corsHeaders); }
 
       const contentType = String(input?.contentType || "").toLowerCase();
       const extension = allowedTypes[contentType];
@@ -172,23 +163,62 @@ export default {
       const category = String(input?.category || "");
 
       if (!extension) return json({ error: "Unsupported image type" }, 415, corsHeaders);
-      if (!Number.isSafeInteger(size) || size < 1 || size > 8388608) {
+      if (!Number.isSafeInteger(size) || size < 1 || size > maxBytes) {
         return json({ error: "Image must be between 1 byte and 8 MiB" }, 413, corsHeaders);
       }
       if (!allowedCategories.has(category)) return json({ error: "Invalid media category" }, 400, corsHeaders);
-
-      const objectKey = "public/" + category + "/" + crypto.randomUUID() + "." + extension;
-      try {
-        const uploadUrl = await presignPut(env, objectKey, contentType, size);
-        return json({
-          uploadUrl,
-          objectKey,
-          expiresIn: 300,
-          headers: { "Content-Type": contentType, "Content-Length": String(size) }
-        }, 200, corsHeaders);
-      } catch {
-        return json({ error: "Upload signing is not configured" }, 503, corsHeaders);
+      if (!env.R2_ACCESS_KEY_ID || !env.R2_SECRET_ACCESS_KEY) {
+        return json({ error: "R2 signing credentials are not configured" }, 503, corsHeaders);
       }
+
+      const objectKey = "staging/" + user.id + "/" + crypto.randomUUID() + "." + extension;
+      try {
+        const uploadUrl = await presignPut(env, objectKey, contentType);
+        return json({ uploadUrl, objectKey, category, expectedSize: size, expiresIn: 300,
+          headers: { "Content-Type": contentType } }, 200, corsHeaders);
+      } catch {
+        return json({ error: "Could not sign upload URL" }, 503, corsHeaders);
+      }
+    }
+
+    if (url.pathname === "/verify-upload" && request.method === "POST") {
+      if (!corsHeaders["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403);
+      const user = await validateUser(request, env);
+      if (!user?.id) return json({ error: "Authentication required" }, 401, corsHeaders);
+      if (!hasMediaRole(user)) return json({ error: "Insufficient role" }, 403, corsHeaders);
+
+      let input;
+      try { input = await request.json(); }
+      catch { return json({ error: "Invalid JSON" }, 400, corsHeaders); }
+
+      const objectKey = String(input?.objectKey || "");
+      const category = String(input?.category || "");
+      const expectedSize = Number(input?.expectedSize);
+      if (!allowedCategories.has(category) || !Number.isSafeInteger(expectedSize) ||
+          !objectKey.startsWith("staging/" + user.id + "/") ||
+          objectKey.split("/").some((part) => part === ".." || part === "." || part === "")) {
+        return json({ error: "Invalid upload reference" }, 400, corsHeaders);
+      }
+
+      const object = await env.R2_MEDIA.head(objectKey);
+      if (!object) return json({ error: "Uploaded object not found" }, 404, corsHeaders);
+      const mime = object.httpMetadata?.contentType || "";
+      const extension = allowedTypes[mime];
+      if (!extension || object.size !== expectedSize || object.size > maxBytes) {
+        await env.R2_MEDIA.delete(objectKey);
+        return json({ error: "Uploaded image failed verification and was removed" }, 415, corsHeaders);
+      }
+
+      const publicKey = "public/" + category + "/" + crypto.randomUUID() + "." + extension;
+      await env.R2_MEDIA.put(publicKey, object.body, {
+        httpMetadata: {
+          contentType: mime,
+          cacheControl: "public, max-age=31536000, immutable"
+        },
+        customMetadata: { verified: "true", uploadedBy: user.id }
+      });
+      await env.R2_MEDIA.delete(objectKey);
+      return json({ verified: true, objectKey: publicKey }, 200, corsHeaders);
     }
 
     return json({ error: "Not found" }, 404, corsHeaders);
