@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Database, PlusCircle, ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -70,7 +70,7 @@ export default function AdminDataManager() {
   const [recordHolderId, setRecordHolderId] = useState("");
   const [recordDate, setRecordDate] = useState("");
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     if (!client) return;
     const [sportRows, sourceRows, teamRows, athleteRows, competitionRows] = await Promise.all([
       client.from("sports").select("id,slug,name").eq("is_active", true).order("display_order"),
@@ -85,14 +85,11 @@ export default function AdminDataManager() {
     setAthletes((athleteRows.data ?? []) as unknown as AthleteOption[]);
     setCompetitions((competitionRows.data ?? []) as unknown as CompetitionOption[]);
     if (!sportId && sportRows.data?.[0]?.id) setSportId(sportRows.data[0].id);
-  }
+  }, [client, sportId]);
 
   useEffect(() => {
-    if (!client) return;
-    let active = true;
-    void refresh().catch(() => { if (active) setNotice("Could not load the current sports data lists."); });
-    return () => { active = false; };
-  }, [client]);
+    void refresh().catch(() => setNotice("Could not load the current sports data lists."));
+  }, [refresh]);
 
   const filteredTeams = teams.filter((team) => team.sport_id === sportId);
   const filteredAthletes = athletes.filter((athlete) => athlete.sport_id === sportId);
@@ -300,7 +297,7 @@ export default function AdminDataManager() {
             </div>
           </>}
         </>}
-        <button className="admin-primary-button" disabled={busy || (kind !== "source" && !sportId && kind !== "source")}>
+        <button className="admin-primary-button" disabled={busy || (kind !== "source" && !sportId)}>
           <PlusCircle size={14}/>{busy ? "Saving…" : "Save as pending verification"}
         </button>
       </form>
