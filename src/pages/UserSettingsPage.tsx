@@ -231,6 +231,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
           </form>
           {message && <p className="admin-notice" role="status">{message}</p>}
           <small className="admin-security-note"><ShieldCheck size={13}/> Your saved preferences are private to your account.</small>
+          <div className="auth-route-links"><Link to="/login">Sign in with a password</Link><Link to="/signup">Create a new account</Link></div>
         </section>
       </div>
     );

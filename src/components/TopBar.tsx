@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Languages, Menu, Moon, Search, Sun } from "lucide-react";
+import { Languages, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import i18n from "../i18n";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -97,6 +97,7 @@ export default function TopBar({
       </button>
 
       <div className="topbar-actions">
+        <NavLink to="/account" className="icon-button account-shortcut" aria-label="Your account" title="Your account"><UserRound size={18}/></NavLink>
         <button
           type="button"
           className="icon-button"

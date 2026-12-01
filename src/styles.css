@@ -596,3 +596,208 @@ body { font-size: 16px; }
 .search-note, .detail-updated { font-size: 12px; line-height: 1.65; }
 .favourite-sport-button { min-height: 48px; }
 .search-result { min-height: 54px; }
+
+
+
+/* Sportmitr visual system — sports editorial, clear scorelines, calm utility */
+:root {
+  font-family:"Source Sans 3",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:#122033;background:#f3f6fa;font-synthesis:none;text-rendering:optimizeLegibility;
+  --bg:#f3f6fa;--surface:#fff;--surface-soft:#f7f9fc;--text:#122033;--muted:#536277;
+  --line:#dfe6ef;--blue:#244c86;--blue-soft:#eaf0f8;--nav:#0e2038;
+  --shadow:0 2px 10px rgba(20,39,64,.055),0 12px 28px rgba(20,39,64,.035);
+  --red:#c83f3b;--red-soft:#fff0ee;--gold:#bd9146;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;--bg:#0b1421;--surface:#111e2e;--surface-soft:#17263a;
+  --text:#edf3fb;--muted:#a6b5c8;--line:#2b3b51;--blue:#a9c4ec;
+  --blue-soft:#1d3048;--nav:#07111e;--shadow:0 12px 30px rgba(0,0,0,.2);
+  --red:#fa7770;--red-soft:#3a2024;--gold:#e1bd77;
+}
+html{scroll-behavior:smooth}
+body{font-size:16px;line-height:1.55;background:var(--bg);color:var(--text)}
+::selection{background:#cfe0f7;color:#10233d}
+:root[data-theme="dark"] ::selection{background:#35547d;color:#fff}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:3px}
+.app-frame{background:var(--bg)}
+.sidebar{width:258px;padding:26px 16px 18px;background:var(--nav);border-right:1px solid rgba(255,255,255,.07)}
+.brand-lockup{padding:0 10px 30px}
+.brand-mark{background:#c83f3b;border-radius:11px;box-shadow:none}
+.brand-lockup strong{font-family:"Bebas Neue",Impact,sans-serif;font-size:27px;letter-spacing:.7px;line-height:1}
+.brand-lockup small{font-family:"Source Sans 3",sans-serif;font-size:12px;color:#bdcbe0}
+.sidebar-nav{gap:18px}
+.sidebar-group{display:grid;gap:7px}
+.sidebar-group-title{margin:0;padding:0 12px;color:#91a4bf;font-size:10px;font-weight:800;letter-spacing:1.15px}
+.sidebar-group-links{display:grid;gap:3px}
+.sidebar-group .nav-link{min-height:44px;border-radius:9px;padding:9px 12px;font-size:14px;color:#c0cee0;transition:background .16s ease,color .16s ease}
+.nav-link:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav-link.active{color:#fff;background:rgba(255,255,255,.13);box-shadow:none}
+.nav-link.active svg{color:#ff8a80}
+.trust-note{font-size:12px;line-height:1.45;color:#b4c4d9}
+.app-main{margin-left:258px}
+.topbar{height:70px;padding:0 clamp(20px,3vw,42px);background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 2px 7px rgba(18,32,51,.025)}
+.topbar-search{width:min(560px,58vw);height:44px;border-radius:9px;font-size:14px;background:var(--surface-soft)}
+.topbar-actions{gap:5px}
+.icon-button{min-width:44px;min-height:44px}
+.account-shortcut{color:var(--blue)}
+.page-content{width:min(1400px,100%);padding:34px clamp(20px,3vw,42px) 48px}
+.site-footer{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:14px 30px;padding:24px clamp(20px,3vw,42px);font-size:12px;line-height:1.6}
+.site-footer>span:last-child{grid-column:1/-1;color:var(--muted)}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 18px}
+.footer-links a{color:var(--muted)}
+.footer-links a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.page-intro{padding:8px 0 22px}
+.page-intro h1,.admin-page-heading h1,.not-found h1{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(36px,4vw,52px);font-weight:400;letter-spacing:.2px;line-height:1;margin:0 0 11px}
+.page-intro p,.detail-description,.article-excerpt{max-width:68ch;font-size:16px;line-height:1.65;color:var(--muted)}
+.content-card,.match-card,.match-tile,.upcoming-list,.home-stories,.entity-card,.sport-v2-card,.sport-card{border-color:var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.content-card{padding:clamp(18px,2vw,26px)}
+.section-heading h2,.home-section-head h2,.admin-section-title h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.2px;font-size:27px}
+.search-hint,.search-note{color:var(--muted);font-size:14px;line-height:1.6}
+.search-input-wrap{height:58px;border-radius:10px}
+.search-input-wrap input{font-size:16px}
+.search-result{min-height:62px;padding:14px 18px}
+.search-result strong{font-size:15px}
+.search-result small{font-size:13px;color:var(--muted)}
+.admin-form label{color:var(--text);font-size:14px;font-weight:700;gap:7px}
+.admin-form input,.admin-form select,.admin-form textarea{min-height:48px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:16px}
+.admin-form textarea{min-height:120px}
+.admin-primary-button,.admin-secondary-button{min-height:44px;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700}
+.admin-primary-button{background:var(--blue)}
+.admin-secondary-button{border-color:var(--line);color:var(--text);background:var(--surface)}
+.empty-state{background:var(--surface-soft);border-color:var(--line)}
+.empty-state h3{font-size:15px}
+.empty-state p{font-size:14px;line-height:1.6}
+.match-status,.match-sport,.match-card-footer [aria-label="Data source"]{font-size:12px}
+.match-card{padding:20px}
+.match-participants{gap:12px}
+.match-source-attribution{font-size:12px}
+.hero-panel{border-radius:14px;box-shadow:none}
+.standard-page{max-width:1120px}
+.user-login-card{max-width:520px}
+.admin-section{margin-top:22px}
+.admin-review-row,.admin-article-row{padding-block:14px}
+.admin-review-copy strong,.admin-article-row strong{font-size:15px}
+.admin-review-copy small,.admin-article-row small{font-size:12px;line-height:1.5}
+.notification-option{min-height:68px;font-size:14px}
+.notification-option small{font-size:13px;color:var(--muted)}
+.favourite-sport-button{min-height:48px;font-size:14px}
+.detail-updated{font-size:12px}
+.mobile-bottom-nav{border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -6px 24px rgba(18,32,51,.08)}
+.mobile-bottom-nav-label{font-size:11px}
+.mobile-bottom-nav a{min-height:62px;padding-block:7px;color:var(--muted)}
+.mobile-bottom-nav a.active{color:var(--blue)}
+
+/* Clear editorial landing surface */
+.home-v2{gap:28px}
+.home-welcome{min-height:300px;padding:clamp(28px,4vw,52px);border-radius:15px;background:#102846;box-shadow:none;color:#fff}
+.welcome-copy{max-width:620px}
+.welcome-date{color:#c1d1e5;font-size:14px}
+.welcome-copy h1{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(42px,5vw,64px);font-weight:400;letter-spacing:.2px;line-height:.98;margin:14px 0 12px;max-width:12ch}
+.welcome-copy p{max-width:52ch;font-size:16px;color:#d5e1ef;line-height:1.55}
+.welcome-actions{margin-top:25px;gap:11px}
+.welcome-primary,.welcome-secondary{min-height:48px;padding:12px 17px;border-radius:8px;font-size:14px}
+.welcome-primary{color:#142e4e;background:#fff}
+.welcome-secondary{border:1px solid rgba(255,255,255,.34);background:transparent;backdrop-filter:none}
+.welcome-visual{right:4%;width:320px;height:250px}
+.visual-glow,.visual-ring,.visual-float{display:none}
+.visual-core{width:145px;height:145px;border-radius:0;transform:none;border:1px solid rgba(255,255,255,.38);box-shadow:none;backdrop-filter:none;background:rgba(255,255,255,.06);color:#ff8a80}
+.visual-core svg{width:66px;height:66px}
+.home-stat-strip{border:0;border-radius:0;background:transparent;box-shadow:none;padding:12px 0;border-bottom:1px solid var(--line)}
+.home-stat-strip>div{padding:6px 18px}
+.home-stat-strip>div:first-child{padding-left:0}
+.stat-icon{width:40px;height:40px;border-radius:10px}
+.stat-live{color:var(--red);background:var(--red-soft)}
+.home-stat-strip strong{font-size:22px}
+.home-stat-strip small{font-size:13px;color:var(--muted)}
+.home-section-head{margin-bottom:18px}
+.home-kicker{font-size:11px;letter-spacing:.8px;color:var(--red)}
+.home-section-head h2{font-size:30px}
+.home-section-head p{font-size:14px}
+.home-view-link{font-size:14px}
+.sport-filter{min-height:40px;padding:8px 14px;border-radius:8px;font-size:13px}
+.sport-filter.active{background:var(--blue);box-shadow:none}
+.home-match-grid{gap:16px}
+.match-tile{padding:21px;border-radius:12px;box-shadow:none}
+.match-tile:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.match-tile-top,.match-tile-bottom{font-size:12px;letter-spacing:.25px}
+.live-pill{font-size:11px;background:var(--red-soft);color:var(--red)}
+.match-tile-teams{gap:13px;margin:21px 0}
+.match-tile-teams strong{font-size:17px}
+.match-tile-teams b{font-size:21px}
+.home-empty-live,.home-small-empty{border-radius:12px;padding:22px}
+.home-empty-live strong{font-size:16px}
+.home-empty-live p{font-size:14px}
+.home-empty-live>a{font-size:14px}
+.home-lower-grid{gap:28px}
+.upcoming-list,.home-stories{border-radius:12px;box-shadow:none}
+.upcoming-match-row,.home-story{min-height:76px;padding:15px 17px}
+.upcoming-date{font-size:13px}
+.upcoming-teams strong,.story-copy strong{font-size:14px}
+.upcoming-teams small,.story-copy em{font-size:13px}
+.story-copy small{font-size:11px}
+.sports-v2-grid{gap:12px}
+.sport-v2-card{min-height:64px;padding:13px;border-radius:10px;box-shadow:none}
+.sport-v2-symbol{border-radius:9px}
+.sport-v2-card strong{font-size:14px}
+.sport-v2-card small{font-size:12px}
+.home-bottom-actions a{min-height:44px;padding:12px 14px;border-radius:8px;font-size:13px}
+
+/* Password and account lifecycle */
+.auth-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.72fr);max-width:1060px;min-height:600px;margin:14px auto 34px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.auth-panel{padding:clamp(24px,4vw,54px);min-width:0}
+.auth-back-link{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:38px}
+.auth-back-link:hover{color:var(--blue)}
+.auth-brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:10px;background:var(--nav);color:#ff8a80;margin-bottom:25px}
+.auth-brand-mark svg{width:26px;height:26px}
+.auth-panel h1{max-width:15ch;margin:0 0 10px;font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(38px,4vw,52px);font-weight:400;line-height:1;letter-spacing:.2px}
+.auth-intro{max-width:48ch;color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 28px}
+.auth-form{display:grid;gap:17px;max-width:450px}
+.auth-form label{display:grid;gap:7px;font-size:14px;font-weight:700}
+.auth-input-wrap{min-height:50px;display:flex;align-items:center;gap:11px;padding:0 13px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--surface)}
+.auth-input-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+.auth-input-wrap input{width:100%;min-width:0;height:48px;border:0;outline:0;background:transparent;color:var(--text);font-size:16px}
+.auth-input-wrap input:focus-visible{outline:0}
+.auth-submit{display:flex;align-items:center;justify-content:space-between;min-height:50px;margin-top:5px;border:0;border-radius:9px;padding:0 17px;background:var(--blue);color:#fff;font-size:15px;font-weight:800}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-links{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:22px;font-size:14px;color:var(--muted)}
+.auth-links a,.auth-message a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.auth-privacy{display:flex;align-items:center;gap:8px;margin-top:32px;font-size:13px;color:var(--muted)}
+.auth-message{max-width:450px;margin:18px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;line-height:1.5}
+.auth-message-error{color:#9e302b;border-color:#f1c8c5;background:#fff6f5}
+.auth-message-success{color:#166447;border-color:#b8e0cc;background:#f0fbf5}
+:root[data-theme="dark"] .auth-message-error{color:#ffb1a9;border-color:#633b3a;background:#321e23}
+:root[data-theme="dark"] .auth-message-success{color:#9de0bd;border-color:#315846;background:#172f29}
+.auth-aside{display:flex;flex-direction:column;justify-content:center;padding:46px;background:var(--nav);color:#fff}
+.auth-aside-rule{width:56px;height:4px;background:#d85a54;margin-bottom:25px}
+.auth-aside-kicker{color:#bdcbe0;font-size:11px;font-weight:800;letter-spacing:1.5px}
+.auth-aside h2{max-width:11ch;font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(38px,4vw,55px);font-weight:400;letter-spacing:.3px;line-height:.98;margin:7px 0 13px}
+.auth-aside>p:not(.auth-aside-kicker){color:#c4d1e2;font-size:16px;line-height:1.6;max-width:36ch}
+.auth-aside-list{display:grid;gap:15px;margin-top:30px;color:#e2ebf5;font-size:14px}
+.auth-aside-list span{display:flex;align-items:center;gap:10px}
+.auth-aside-list svg{color:#ff8a80}
+.auth-route-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;font-size:13px}
+.auth-route-links a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){.sidebar{width:226px}.app-main{margin-left:226px}.auth-layout{grid-template-columns:minmax(0,1fr) minmax(250px,.65fr)}.auth-aside{padding:30px}}
+@media(max-width:760px){
+  .sidebar{display:none}.app-main{margin-left:0}.topbar{height:64px;padding:0 14px}
+  .page-content{padding:22px 16px 108px}
+  .site-footer{padding:18px 16px 100px;grid-template-columns:1fr}.site-footer>span:last-child{grid-column:auto}
+  .home-welcome{min-height:300px;padding:28px 22px;border-radius:12px}
+  .welcome-copy h1{font-size:clamp(39px,10vw,48px);max-width:11ch}
+  .welcome-copy p{font-size:15px;max-width:34ch}
+  .welcome-visual{right:-165px;opacity:.18}
+  .home-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-stat-strip>div{padding:10px 7px;border-right:0}
+  .home-stat-strip>div:nth-child(odd){border-right:1px solid var(--line)}
+  .home-stat-strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .home-stat-strip>div:first-child{padding-left:7px}
+  .home-stat-strip small{font-size:12px}
+  .home-match-grid,.home-lower-grid{grid-template-columns:1fr}
+  .home-section-head h2{font-size:26px}.sports-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .auth-layout{grid-template-columns:1fr;min-height:auto;margin:0 0 28px;border-radius:12px}
+  .auth-panel{padding:25px 21px 28px}.auth-back-link{margin-bottom:25px}.auth-aside{display:none}
+}
+@media(max-width:390px){.page-content{padding-inline:13px}.welcome-actions{align-items:stretch}.welcome-primary,.welcome-secondary{justify-content:center}.home-stat-strip strong{font-size:18px}.sports-v2-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

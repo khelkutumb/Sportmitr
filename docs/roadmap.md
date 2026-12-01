@@ -1,38 +1,44 @@
-# Sportmitr delivery roadmap
+# Sportmitr product delivery
 
-## Phase 1 — Foundation (in progress)
-- [x] Create repository and initial application scaffold.
-- [x] Responsive application shell and route map.
-- [x] English/Hindi language foundation.
-- [x] Sport registry and honest empty states (no fabricated fixtures or results).
-- [ ] Source-controlled Supabase schema and row-level security.
-- [ ] Local install, typecheck, lint and production-build verification.
+Status reflects the repository and connected services inspected on 2 December 2026. A UI route existing does not mean the underlying service is complete.
 
-## Phase 2 — Core discovery
-- [ ] Connect Supabase read paths.
-- [ ] Sports, tournament, team and athlete directories.
-- [ ] Search over indexed entities and editorial content.
-- [ ] Detail-page templates with source and last-updated metadata.
+## Live foundation
+- [x] React + TypeScript application with responsive desktop/mobile shell.
+- [x] English and Hindi language foundation.
+- [x] Supabase Auth magic-link sign-in, profile preferences and saved favourites.
+- [x] Sports, teams, athletes, competitions, matches, records, rankings and editorial schema with RLS.
+- [x] Admin data tools, review queue and audit-trail foundation.
+- [x] Cloudflare Pages production deployment.
+- [x] Cloudflare R2 media Worker with signed uploads and content-signature validation for staff-managed media.
+- [x] Motion route/navigation feedback with reduced-motion support.
+- [x] Honest data empty states and visible source attribution in match/home views.
 
-## Phase 3 — Match and history
-- [ ] Sport-specific match centres and results.
-- [ ] Tournament formats, tables, brackets and historical editions.
-- [ ] Record verification workflow and ranking provenance.
+## In this product-completion change
+- [x] Add email/password sign-up, sign-in, password reset and password update flows.
+- [x] Add persistent contact, problem-report and feedback submissions with a role-restricted admin inbox.
+- [x] Introduce a legible sports-editorial visual system across desktop and mobile.
+- [x] Add a direct account entry in the top navigation.
+- [x] Add the support inbox schema as a source-controlled additive migration.
 
-## Phase 4 — Editorial and admin
-- [ ] Editorial CMS and human approval.
-- [ ] Admin roles, audit trail, imports and correction reports.
+## Still required before calling the platform complete
+- [ ] Profile photo upload for end users (current R2 Worker only authorizes staff media; extend and deploy it for user-owned avatars).
+- [ ] Account deletion and privacy-request execution through a trusted server-side workflow; never expose a service-role key in the browser.
+- [ ] Actual email/push notification delivery, provider configuration, opt-in/out and delivery logs. Current notification settings are preferences only.
+- [ ] Configure and test Supabase email templates, custom SMTP, redirect allow-list and abuse protection for login, signup and password recovery.
+- [ ] Add server-side rate limiting/anti-spam protection to public support submissions.
+- [ ] Build a scheduled, source-specific ingestion pipeline using only sources whose terms allow the intended public/commercial display. Do not scrape or use paid tiers/trials.
+- [ ] Reconcile staged 2026 data before publication; imported rows remain pending and are not a live feed.
+- [ ] Add sport-specific scorecards, tables, brackets, player/team stats and match events only when a permitted source supplies verified fields.
+- [ ] Add editorial media workflows and content corrections/rights handling.
+- [ ] Add SEO prerender/SSR, canonical metadata, sitemap generation and structured data for dynamic entity/article pages.
+- [ ] Add end-to-end browser, accessibility, responsive and performance tests, plus production CSP validation.
+- [ ] Replace preliminary Privacy, Terms, Cookies, Copyright and Disclaimer wording with reviewed notices using the operator's actual legal identity and contact details.
 
-## Phase 5 — Data providers
-- [ ] Compare providers for India/global coverage, historical depth, licensing, latency, limits and cost.
-- [ ] Integrate only a provider whose redistribution terms cover the intended public product.
-- [ ] Add caching, update timestamps and source health reporting.
+## Data publication rules
+- Never publish pending records or treat source-local dates as UTC kickoff times without an explicit timezone.
+- Missing scores, statistics, rankings and images remain unavailable; no generated or guessed replacement values.
+- Keep player images at permitted external URLs; do not copy third-party athlete images to R2.
+- Use only free sources with public/commercial redistribution rights; respect attribution, licence terms, caching and rate limits.
 
-## Phase 6 — Personalisation
-- [ ] Auth, favourites, preferences, reminders and notification settings.
-
-## Phase 7 — Production readiness
-- [ ] Server-render/prerender key pages and complete technical SEO.
-- [ ] Security review, rate limits, privacy controls and accessibility checks.
-- [ ] Cloudflare R2 upload signing, media delivery domain and production CORS.
-- [ ] Performance, responsive and end-to-end testing.
+## Operational checks
+Run npm run typecheck, npm run lint, npm test and npm run build before merging. Apply migrations only after review and record their applied version.
