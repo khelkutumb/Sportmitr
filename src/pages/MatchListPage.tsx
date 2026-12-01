@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import { CalendarClock, MapPin, Radio, Trophy } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { supabase } from "../lib/supabase";
@@ -14,6 +16,7 @@ type Participant = {
   teams: { name: LocalizedName; short_name: string | null } | null;
   athletes: { full_name: string } | null;
 };
+type MatchSource = { display_name?: string; attribution_text?: string | null; public_url?: string | null } | null;
 type MatchRow = {
   id: string;
   slug: string;
@@ -25,6 +28,7 @@ type MatchRow = {
   score_summary: Record<string, unknown> | string | null;
   sports: { slug: string; name: LocalizedName } | null;
   match_participants: Participant[];
+  source: MatchSource;
 };
 
 const titleByMode: Record<MatchListMode, string> = {
@@ -67,48 +71,48 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage?.startsWith("hi") ? "hi" : "en";
 
   useEffect(() => {
-    const client = supabase;
-    if (!client) {
-      setLoading(false);
-      return;
-    }
-
     let active = true;
     const load = async () => {
+      const client = supabase;
+      if (!client) { setLoading(false); return; }
       setLoading(true);
       setError(false);
-      let request = client
-        .from("matches")
-        .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
-        .eq("is_public", true)
-        .eq("verification_status", "verified");
+      try {
+        let request = client
+          .from("matches")
+          .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),source:data_sources(display_name,attribution_text,public_url),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
+          .eq("is_public", true)
+          .eq("verification_status", "verified");
 
-      if (mode === "live") {
-        request = request.eq("status", "live");
-      } else if (mode === "upcoming") {
-        request = request.in("status", ["scheduled", "delayed"]).gte("scheduled_at", new Date().toISOString()).order("scheduled_at", { ascending: true });
-      } else {
-        request = request.eq("status", "completed").order("completed_at", { ascending: false });
-      }
+        if (mode === "live") {
+          request = request.eq("status", "live");
+        } else if (mode === "upcoming") {
+          request = request.in("status", ["scheduled", "delayed"]).gte("scheduled_at", new Date().toISOString()).order("scheduled_at", { ascending: true });
+        } else {
+          request = request.eq("status", "completed").order("completed_at", { ascending: false });
+        }
 
-      const { data, error: queryError } = await request.limit(30);
-      if (!active) return;
-      if (queryError) {
+        const { data, error: queryError } = await request.limit(30);
+        if (queryError) throw queryError;
+        if (!active) return;
+        setMatches((data ?? []) as unknown as MatchRow[]);
+      } catch {
+        if (!active) return;
         setError(true);
         setMatches([]);
-      } else {
-        setMatches((data ?? []) as unknown as MatchRow[]);
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     };
 
     void load();
     return () => { active = false; };
-  }, [mode]);
+  }, [mode, retry]);
 
   const dateLocale = language === "hi" ? "hi-IN" : "en-IN";
 
@@ -122,7 +126,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
       {loading ? (
         <div className="content-card"><p className="search-hint">Loading verified match information…</p></div>
       ) : error ? (
-        <div className="content-card"><EmptyState title="Could not load matches" body="The match service is temporarily unavailable. Please try again later."/></div>
+        <div className="content-card"><EmptyState title="Could not load matches" body="The match service is temporarily unavailable. Your screen has not been filled with placeholder scores."/><button type="button" className="retry-button" onClick={() => setRetry(value => value + 1)}>Try again</button></div>
       ) : matches.length === 0 ? (
         <div className="content-card">
           <EmptyState body="No verified matches are available in this section yet. Sportmitr will show fixtures and results after a licensed or official data source is connected."/>
@@ -140,7 +144,8 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
               ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))
               : "Time to be confirmed";
             return (
-              <article className="match-card" key={match.id}>
+              <motion.div className="match-card-motion" key={match.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} whileHover={{ y: -2 }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.16 }}>
+              <Link className="match-card" to={"/matches/" + match.slug}>
                 <div className="match-card-top">
                   <span className="match-sport">{localized(match.sports?.name ?? null, language)}</span>
                   <span className={"match-status status-" + match.status}><Radio size={12}/>{match.status.replaceAll("_", " ")}</span>
@@ -160,8 +165,10 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
                   <span><CalendarClock size={13}/>{dateLabel}</span>
                   {venueLabel && <span><MapPin size={13}/>{venueLabel}</span>}
                   {resultLabel && <span><Trophy size={13}/>{resultLabel}</span>}
+                  {(match.source?.attribution_text || match.source?.display_name) && <span aria-label="Data source">{match.source.attribution_text || "Source: " + match.source.display_name}</span>}
                 </div>
-              </article>
+              </Link>
+              </motion.div>
             );
           })}
         </div>

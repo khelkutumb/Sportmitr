@@ -110,6 +110,16 @@ function hasMediaRole(user) {
   return ["admin", "editor", "sports_data_admin"].includes(user?.app_metadata?.role);
 }
 
+export function matchesImageSignature(bytes, mime) {
+  const startsWith = (values) => values.every((value, index) => bytes[index] === value);
+  const ascii = (start, length) => String.fromCharCode(...bytes.slice(start, start + length));
+  if (mime === "image/jpeg") return startsWith([0xff, 0xd8, 0xff]);
+  if (mime === "image/png") return startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (mime === "image/webp") return ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP";
+  if (mime === "image/avif") return ascii(4, 4) === "ftyp" && ["avif", "avis"].includes(ascii(8, 4));
+  return false;
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -158,7 +168,7 @@ export default {
       catch { return json({ error: "Invalid JSON" }, 400, corsHeaders); }
 
       const contentType = String(input?.contentType || "").toLowerCase();
-      const extension = allowedTypes[contentType];
+      const extension = Object.hasOwn(allowedTypes, contentType) ? allowedTypes[contentType] : undefined;
       const size = Number(input?.size);
       const category = String(input?.category || "");
 
@@ -194,7 +204,7 @@ export default {
       const objectKey = String(input?.objectKey || "");
       const category = String(input?.category || "");
       const expectedSize = Number(input?.expectedSize);
-      if (!allowedCategories.has(category) || !Number.isSafeInteger(expectedSize) ||
+      if (!allowedCategories.has(category) || !Number.isSafeInteger(expectedSize) || expectedSize < 1 || expectedSize > maxBytes ||
           !objectKey.startsWith("staging/" + user.id + "/") ||
           objectKey.split("/").some((part) => part === ".." || part === "." || part === "")) {
         return json({ error: "Invalid upload reference" }, 400, corsHeaders);
@@ -203,14 +213,16 @@ export default {
       const object = await env.R2_MEDIA.get(objectKey);
       if (!object) return json({ error: "Uploaded object not found" }, 404, corsHeaders);
       const mime = object.httpMetadata?.contentType || "";
-      const extension = allowedTypes[mime];
-      if (!extension || object.size !== expectedSize || object.size > maxBytes) {
+      const extension = Object.hasOwn(allowedTypes, mime) ? allowedTypes[mime] : undefined;
+      const bytes = new Uint8Array(await object.arrayBuffer());
+      if (!extension || object.size !== expectedSize || object.size < 1 || object.size > maxBytes ||
+          bytes.byteLength !== object.size || !matchesImageSignature(bytes, mime)) {
         await env.R2_MEDIA.delete(objectKey);
-        return json({ error: "Uploaded image failed verification and was removed" }, 415, corsHeaders);
+        return json({ error: "Uploaded image failed content and size verification and was removed" }, 415, corsHeaders);
       }
 
       const publicKey = "public/" + category + "/" + crypto.randomUUID() + "." + extension;
-      await env.R2_MEDIA.put(publicKey, object.body, {
+      await env.R2_MEDIA.put(publicKey, bytes, {
         httpMetadata: {
           contentType: mime,
           cacheControl: "public, max-age=31536000, immutable"

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Languages, Menu, Moon, Search, Sun } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import i18n from "../i18n";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const mobileLinks = [
   { to: "/", key: "nav.home" },
@@ -35,6 +36,7 @@ export default function TopBar({
   onToggleTheme: () => void;
 }) {
   const { t } = useTranslation();
+  const prefersReducedMotion = useReducedMotion();
   const navigate = useNavigate();
   const headerRef = useRef<HTMLElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -71,16 +73,17 @@ export default function TopBar({
 
   return (
     <header className="topbar" ref={headerRef}>
-      <button
+      <motion.button
         type="button"
         className="icon-button menu-toggle"
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
         aria-label={t("common.menu", { defaultValue: "Toggle navigation" })}
         aria-expanded={menuOpen}
         aria-controls="sportmitr-mobile-navigation"
         onClick={() => setMenuOpen((value) => !value)}
       >
         <Menu size={20} />
-      </button>
+      </motion.button>
 
       <button
         type="button"
@@ -115,25 +118,32 @@ export default function TopBar({
         </button>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="sportmitr-mobile-navigation"
-          className="mobile-menu"
-          aria-label={t("common.navigation", { defaultValue: "Main navigation" })}
-        >
-          {mobileLinks.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === "/"}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) => (isActive ? "active" : undefined)}
-            >
-              {t(link.key)}
-            </NavLink>
-          ))}
-        </nav>
-      )}
+      <AnimatePresence initial={false}>
+        {menuOpen && (
+          <motion.nav
+            key="sportmitr-mobile-navigation"
+            id="sportmitr-mobile-navigation"
+            className="mobile-menu"
+            aria-label={t("common.navigation", { defaultValue: "Main navigation" })}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.99 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: "easeOut" }}
+          >
+            {mobileLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === "/"}
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) => (isActive ? "active" : undefined)}
+              >
+                {t(link.key)}
+              </NavLink>
+            ))}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

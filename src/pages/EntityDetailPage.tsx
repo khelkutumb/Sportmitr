@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 
 export type DetailEntity = "sport" | "athlete" | "team" | "tournament" | "match" | "article";
 type DetailRecord = Record<string, unknown>;
-type DetailSource = { display_name?: string; public_url?: string | null } | null;
+type DetailSource = { display_name?: string; attribution_text?: string | null; public_url?: string | null } | null;
 
 const titles: Record<DetailEntity, { en: string; hi: string }> = {
   sport: { en: "Sport", hi: "खेल" },
@@ -64,6 +64,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
   const [item, setItem] = useState<DetailRecord | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -76,6 +77,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
       }
       setLoading(true);
 
+      try {
       let data: unknown = null;
       let error: { message: string } | null = null;
 
@@ -86,22 +88,22 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
         data = response.data; error = response.error;
       } else if (entity === "athlete") {
         const response = await supabase.from("athletes")
-          .select("slug,full_name,display_name,nationality_code,birth_date,biography,discipline,position,profile,image_object_key,updated_at,source:data_sources(display_name,public_url),team_memberships(membership_role,started_on,ended_on,is_current,teams(name,slug))")
+          .select("slug,full_name,display_name,nationality_code,birth_date,biography,discipline,position,profile,image_object_key,updated_at,source:data_sources(display_name,attribution_text,public_url),team_memberships(membership_role,started_on,ended_on,is_current,teams(name,slug))")
           .eq("slug", slug).eq("is_active", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else if (entity === "team") {
         const response = await supabase.from("teams")
-          .select("slug,name,short_name,country_code,profile,logo_object_key,updated_at,source:data_sources(display_name,public_url),team_memberships(membership_role,shirt_number,is_current,athletes(full_name,slug,display_name))")
+          .select("slug,name,short_name,country_code,profile,logo_object_key,updated_at,source:data_sources(display_name,attribution_text,public_url),team_memberships(membership_role,shirt_number,is_current,athletes(full_name,slug,display_name))")
           .eq("slug", slug).eq("is_active", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else if (entity === "tournament") {
         const response = await supabase.from("competitions")
-          .select("slug,name,description,competition_format,governing_body,country_code,updated_at,source:data_sources(display_name,public_url),sports(name,slug),competition_participants(participant_type,entry_status,group_name,seed_number,final_position,points,teams(name,slug),athletes(full_name,slug,display_name))")
+          .select("slug,name,description,competition_format,governing_body,country_code,updated_at,source:data_sources(display_name,attribution_text,public_url),sports(name,slug),competition_participants(participant_type,entry_status,group_name,seed_number,final_position,points,teams(name,slug),athletes(full_name,slug,display_name))")
           .eq("slug", slug).eq("is_active", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else if (entity === "match") {
         const response = await supabase.from("matches")
-          .select("slug,status,scheduled_at,started_at,completed_at,round_name,venue,result,score_summary,sport_data,source_updated_at,updated_at,sports(name,slug),competitions(name,slug),source:data_sources(display_name,public_url),match_participants(participant_order,role,score,outcome,teams(name,short_name),athletes(full_name)),match_statistics(segment_key,statistics,schema_version),match_events(event_key,event_type,period_key,elapsed_seconds,display_clock,sequence_number,outcome,details)")
+          .select("slug,status,scheduled_at,started_at,completed_at,round_name,venue,result,score_summary,sport_data,source_updated_at,updated_at,sports(name,slug),competitions(name,slug),source:data_sources(display_name,attribution_text,public_url),match_participants(participant_order,role,score,outcome,teams(name,short_name),athletes(full_name)),match_statistics(segment_key,statistics,schema_version),match_events(event_key,event_type,period_key,elapsed_seconds,display_clock,sequence_number,outcome,details)")
           .eq("slug", slug).eq("is_public", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else {
@@ -112,21 +114,25 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
       }
 
       if (!active) return;
-      if (error) setFailed(true);
+      if (error) { setFailed(true); setItem(null); }
       else setItem(data ? record(data) : null);
-      setLoading(false);
+      } catch {
+        if (active) { setFailed(true); setItem(null); }
+      } finally {
+        if (active) setLoading(false);
+      }
     };
 
     void load();
     return () => { active = false; };
-  }, [entity, slug]);
+  }, [entity, slug, retry]);
 
   if (loading) {
     return <div className="standard-page"><div className="content-card"><p className="search-hint">Loading verified information…</p></div></div>;
   }
 
   if (failed) {
-    return <div className="standard-page"><div className="content-card"><EmptyState title="Could not load this page" body="The Sportmitr database could not return this verified record. Please try again later."/></div></div>;
+    return <div className="standard-page"><div className="content-card"><EmptyState title="Could not load this page" body="The Sportmitr database could not return this verified record. Please try again."/><button type="button" className="retry-button" onClick={() => setRetry(value => value + 1)}>Try again</button></div></div>;
   }
 
   if (!item) {
@@ -221,10 +227,12 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
         </section>
       )}
 
-      {statistics.length > 0 && (
+      {entity === "match" && (
         <section className="detail-section content-card">
           <h2>Match statistics</h2>
-          {statistics.map((stat, index) => (
+          {statistics.length === 0 ? (
+            <EmptyState compact title="Statistics not available" body="No verified statistics have been published for this match. Unavailable values are not displayed as zero." />
+          ) : statistics.map((stat, index) => (
             <div className="statistics-panel" key={String(stat.segment_key ?? index)}>
               <h3>{prettyLabel(String(stat.segment_key ?? "Overall"))}</h3>
               {Object.entries(record(stat.statistics)).map(([key, value]) => (
@@ -326,7 +334,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
       )}
 
       {source && (
-        <p className="detail-source"><ShieldCheck size={14}/> Source: {source.display_name}
+        <p className="detail-source"><ShieldCheck size={14}/> {source.attribution_text || "Source: " + source.display_name}
           {source.public_url && <a href={source.public_url} target="_blank" rel="noreferrer"><ExternalLink size={12}/> Open source</a>}
         </p>
       )}

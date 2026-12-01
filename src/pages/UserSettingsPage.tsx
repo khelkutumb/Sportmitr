@@ -6,8 +6,19 @@ import { useTranslation } from "react-i18next";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
-type SportRow = { id: string; slug: string; name: Record<string, string> };
-type FavouriteRow = { id: string; entity_id: string };
+type FavouriteType = "sport" | "athlete" | "team" | "competition" | "article";
+type FavouriteRow = { id: string; entity_id: string; entity_type: FavouriteType };
+type FavouriteOption = { id: string; entity_id: string; entity_type: FavouriteType; label: string; href: string };
+function localizedValue(value: unknown, language: string): string {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object") return "";
+  const record = value as Record<string, unknown>;
+  for (const candidate of [record[language], record.en, record.title, record.name, record.display]) {
+    if (typeof candidate === "string") return candidate;
+  }
+  return "";
+}
+
 type NotificationSettings = {
   match_reminders: boolean;
   record_alerts: boolean;
@@ -31,7 +42,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
   const [preferredLanguage, setPreferredLanguage] = useState<"en" | "hi">(language);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
-  const [sports, setSports] = useState<SportRow[]>([]);
+  const [favouriteOptions, setFavouriteOptions] = useState<FavouriteOption[]>([]);
   const [favourites, setFavourites] = useState<FavouriteRow[]>([]);
   const [notifications, setNotifications] = useState<NotificationSettings>(defaultNotifications);
   const [saving, setSaving] = useState(false);
@@ -69,14 +80,40 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
       setDisplayName(data?.display_name ?? String(session.user.user_metadata?.display_name ?? ""));
       setPreferredLanguage(data?.preferred_language === "hi" ? "hi" : "en");
     } else if (mode === "favourites") {
-      const [sportRows, favouriteRows] = await Promise.all([
+      const [sportRows, athleteRows, teamRows, competitionRows, articleRows, favouriteRows] = await Promise.all([
         client.from("sports").select("id,slug,name").eq("is_active", true).order("display_order"),
-        client.from("user_favourites").select("id,entity_id").eq("user_id", session.user.id).eq("entity_type", "sport"),
+        client.from("athletes").select("id,slug,full_name,display_name").eq("is_active", true).eq("verification_status", "verified").order("full_name").limit(50),
+        client.from("teams").select("id,slug,short_name,name").eq("is_active", true).eq("verification_status", "verified").order("slug").limit(50),
+        client.from("competitions").select("id,slug,name").eq("is_active", true).eq("verification_status", "verified").order("slug").limit(50),
+        client.from("articles").select("id,slug,title").eq("status", "published").lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(50),
+        client.from("user_favourites").select("id,entity_id,entity_type").eq("user_id", session.user.id),
       ]);
-      if (sportRows.error) throw sportRows.error;
-      if (favouriteRows.error) throw favouriteRows.error;
-      setSports((sportRows.data ?? []) as unknown as SportRow[]);
-      setFavourites((favouriteRows.data ?? []) as FavouriteRow[]);
+      const failure = [sportRows, athleteRows, teamRows, competitionRows, articleRows, favouriteRows].find((result) => result.error)?.error;
+      if (failure) throw failure;
+      const options: FavouriteOption[] = [
+        ...((sportRows.data ?? []) as Array<{id:string;slug:string;name:unknown}>).map((row) => ({
+          id: row.id, entity_id: row.id, entity_type: "sport" as const,
+          label: localizedValue(row.name, language) || row.slug, href: "/sports/" + row.slug
+        })),
+        ...((athleteRows.data ?? []) as Array<{id:string;slug:string;full_name:string;display_name:unknown}>).map((row) => ({
+          id: row.id, entity_id: row.id, entity_type: "athlete" as const,
+          label: localizedValue(row.display_name, language) || row.full_name, href: "/athletes/" + row.slug
+        })),
+        ...((teamRows.data ?? []) as Array<{id:string;slug:string;short_name:string|null;name:unknown}>).map((row) => ({
+          id: row.id, entity_id: row.id, entity_type: "team" as const,
+          label: localizedValue(row.name, language) || row.short_name || row.slug, href: "/teams/" + row.slug
+        })),
+        ...((competitionRows.data ?? []) as Array<{id:string;slug:string;name:unknown}>).map((row) => ({
+          id: row.id, entity_id: row.id, entity_type: "competition" as const,
+          label: localizedValue(row.name, language) || row.slug, href: "/tournaments/" + row.slug
+        })),
+        ...((articleRows.data ?? []) as Array<{id:string;slug:string;title:string}>).map((row) => ({
+          id: row.id, entity_id: row.id, entity_type: "article" as const,
+          label: row.title, href: "/articles/" + row.slug
+        }))
+      ];
+      setFavouriteOptions(options);
+      setFavourites((favouriteRows.data ?? []) as unknown as FavouriteRow[]);
     } else if (mode === "notifications") {
       const { data, error } = await client.from("user_preferences")
         .select("notification_settings")
@@ -87,7 +124,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
         setNotifications({ ...defaultNotifications, ...data.notification_settings as Partial<NotificationSettings> });
       }
     }
-  }, [client, session?.user.id, mode]);
+  }, [client, session?.user.id, mode, language]);
 
   useEffect(() => {
     void loadPrivateData().catch((error: unknown) => {
@@ -127,24 +164,31 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
     setMessage("Your profile has been saved.");
   }
 
-  async function toggleFavourite(sport: SportRow) {
+  async function toggleFavourite(option: FavouriteOption) {
     if (!client || !session) return;
     setSaving(true);
     setMessage("");
-    const current = favourites.find((item) => item.entity_id === sport.id);
-    if (current) {
-      const { error } = await client.from("user_favourites")
-        .delete().eq("id", current.id).eq("user_id", session.user.id);
-      if (error) setMessage(error.message);
-      else setFavourites((items) => items.filter((item) => item.id !== current.id));
-    } else {
-      const { data, error } = await client.from("user_favourites")
-        .insert({ user_id: session.user.id, entity_type: "sport", entity_id: sport.id })
-        .select("id,entity_id").single();
-      if (error) setMessage(error.message);
-      else if (data) setFavourites((items) => [...items, data as FavouriteRow]);
+    const current = favourites.find((item) =>
+      item.entity_type === option.entity_type && item.entity_id === option.entity_id
+    );
+    try {
+      if (current) {
+        const { error } = await client.from("user_favourites")
+          .delete().eq("id", current.id).eq("user_id", session.user.id);
+        if (error) throw error;
+        setFavourites((items) => items.filter((item) => item.id !== current.id));
+      } else {
+        const { data, error } = await client.from("user_favourites")
+          .insert({ user_id: session.user.id, entity_type: option.entity_type, entity_id: option.entity_id })
+          .select("id,entity_id,entity_type").single();
+        if (error) throw error;
+        if (data) setFavourites((items) => [...items, data as FavouriteRow]);
+      }
+    } catch {
+      setMessage("Could not update this favourite. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   async function saveNotifications(event: FormEvent<HTMLFormElement>) {
@@ -166,7 +210,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
     setMessage(error ? error.message : "You have signed out.");
   }
 
-  const pageTitle = mode === "account" ? "Your Sportmitr account" : mode === "favourites" ? "Your favourite sports" : "Notification preferences";
+  const pageTitle = mode === "account" ? "Your Sportmitr account" : mode === "favourites" ? "Your favourites" : "Notification preferences";
 
   if (!client) {
     return <div className="standard-page"><div className="content-card"><h1>{pageTitle}</h1><p className="search-hint">The Sportmitr backend is not configured on this deployment.</p></div></div>;
@@ -210,7 +254,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
           <button className="admin-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
         </form>
         <div className="user-settings-grid">
-          <Link className="user-setting-link" to="/favourites"><Heart size={20}/><span><strong>Favourite sports</strong><small>Keep your interests close at hand.</small></span></Link>
+          <Link className="user-setting-link" to="/favourites"><Heart size={20}/><span><strong>Favourites</strong><small>Follow sports, athletes, teams, competitions and stories.</small></span></Link>
           <Link className="user-setting-link" to="/notifications"><Bell size={20}/><span><strong>Notification preferences</strong><small>Choose the alerts that matter to you.</small></span></Link>
         </div>
         </>
@@ -218,14 +262,44 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
 
       {mode === "favourites" && (
         <section className="content-card user-favourites">
-          <div className="section-heading"><div><span className="eyebrow">YOUR INTERESTS</span><h2>Choose sports to follow</h2></div><span className="favourite-count">{favourites.length} saved</span></div>
-          <div className="sports-grid">{sports.map((sport) => {
-            const active = favourites.some((item) => item.entity_id === sport.id);
-            const name = sport.name?.[language] ?? sport.name?.en ?? sport.slug;
-            return <button key={sport.id} type="button" className={"favourite-sport-button" + (active ? " selected" : "")} onClick={() => void toggleFavourite(sport)} disabled={saving}>
-              <span><Star size={16} fill={active ? "currentColor" : "none"}/><strong>{name}</strong></span>{active && <Check size={16}/>}
-            </button>;
-          })}</div>
+          <div className="section-heading">
+            <div><span className="eyebrow">YOUR INTERESTS</span><h2>Choose what to follow</h2></div>
+            <span className="favourite-count">{favourites.length} saved</span>
+          </div>
+          {([
+            ["sport", "Sports"],
+            ["team", "Teams"],
+            ["athlete", "Athletes"],
+            ["competition", "Competitions"],
+            ["article", "Stories"]
+          ] as const).map(([kind, title]) => {
+            const options = favouriteOptions.filter((option) => option.entity_type === kind);
+            return (
+              <section className="favourite-group" key={kind}>
+                <h3>{title}</h3>
+                {options.length === 0 ? (
+                  <p className="search-hint">No verified public {title.toLowerCase()} are available to follow yet.</p>
+                ) : (
+                  <div className="sports-grid">
+                    {options.map((option) => {
+                      const active = favourites.some((item) =>
+                        item.entity_type === option.entity_type && item.entity_id === option.entity_id
+                      );
+                      return (
+                        <button key={option.id} type="button"
+                          className={"favourite-sport-button" + (active ? " selected" : "")}
+                          onClick={() => void toggleFavourite(option)} disabled={saving}>
+                          <span><Star size={16} fill={active ? "currentColor" : "none"}/><strong>{option.label}</strong></span>
+                          {active && <Check size={16}/>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+          <p className="admin-security-note">Only public, verified records are available to follow. Your saved choices are private to your account.</p>
         </section>
       )}
 
@@ -236,7 +310,7 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
           <label className="notification-option"><span><strong>Record alerts</strong><small>Updates when verified sporting records are added.</small></span><input type="checkbox" checked={notifications.record_alerts} onChange={(event) => setNotifications((value) => ({ ...value, record_alerts: event.target.checked }))}/></label>
           <label className="notification-option"><span><strong>Editorial updates</strong><small>New stories, explainers and Sportmitr roundups.</small></span><input type="checkbox" checked={notifications.editorial_updates} onChange={(event) => setNotifications((value) => ({ ...value, editorial_updates: event.target.checked }))}/></label>
           <button className="admin-primary-button" disabled={saving}>{saving ? "Saving…" : "Save preferences"}</button>
-          <p className="admin-security-note">These preferences are stored privately. Push and email delivery will be connected in a later notification phase.</p>
+          <p className="admin-security-note">These preferences are stored privately. Push and email delivery are not active yet, so saving preferences does not send notifications.</p>
         </form>
       )}
     </div>

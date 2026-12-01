@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
+import MobileBottomNav from "./MobileBottomNav";
 
 const currentYear = new Date().getFullYear();
 
@@ -40,6 +41,7 @@ export default function AppShell({
           <span>Built for every Indian sports fan.</span>
         </footer>
       </div>
+      <MobileBottomNav />
     </div>
   );
 }
