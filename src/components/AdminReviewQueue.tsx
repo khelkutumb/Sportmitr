@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
+import EmptyState from "./EmptyState";
+import { supabase } from "../lib/supabase";
+
+type ReviewTable = "athletes" | "teams" | "competitions" | "matches" | "records" | "rankings";
+type ReviewKind = "Athlete" | "Team" | "Competition" | "Match" | "Record" | "Ranking";
+type ReviewItem = { id: string; table: ReviewTable; kind: ReviewKind; title: string; detail: string };
+
+function localized(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+  const item = value as Record<string, unknown>;
+  return typeof item.en === "string" ? item.en : typeof item.hi === "string" ? item.hi : "";
+}
+
+export default function AdminReviewQueue({ actorId }: { actorId: string }) {
+  const client = supabase;
+  const [items, setItems] = useState<ReviewItem[]>([]);
+  const [loading, setLoading] = useState(Boolean(client));
+  const [busyId, setBusyId] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const refresh = useCallback(async () => {
+    if (!client) return;
+    setLoading(true);
+    const [athletes, teams, competitions, matches, records, rankings] = await Promise.all([
+      client.from("athletes").select("id,full_name,slug,discipline").eq("verification_status", "pending").limit(30),
+      client.from("teams").select("id,name,slug,short_name").eq("verification_status", "pending").limit(30),
+      client.from("competitions").select("id,name,slug,competition_format").eq("verification_status", "pending").limit(30),
+      client.from("matches").select("id,slug,status,scheduled_at").eq("verification_status", "pending").limit(30),
+      client.from("records").select("id,title,record_scope,achieved_on,value").eq("verification_status", "pending").limit(30),
+      client.from("rankings").select("id,ranking_title,ranking_date,rank_number").eq("verification_status", "pending").limit(30),
+    ]);
+
+    const next: ReviewItem[] = [
+      ...(athletes.data ?? []).map((row) => ({ id: row.id, table: "athletes" as const, kind: "Athlete" as const, title: row.full_name, detail: [row.slug, row.discipline].filter(Boolean).join(" · ") })),
+      ...(teams.data ?? []).map((row) => ({ id: row.id, table: "teams" as const, kind: "Team" as const, title: localized(row.name) || row.short_name || row.slug, detail: row.slug })),
+      ...(competitions.data ?? []).map((row) => ({ id: row.id, table: "competitions" as const, kind: "Competition" as const, title: localized(row.name) || row.slug, detail: [row.slug, row.competition_format].filter(Boolean).join(" · ") })),
+      ...(matches.data ?? []).map((row) => ({ id: row.id, table: "matches" as const, kind: "Match" as const, title: row.slug, detail: [row.status, row.scheduled_at].filter(Boolean).join(" · ") })),
+      ...(records.data ?? []).map((row) => ({ id: row.id, table: "records" as const, kind: "Record" as const, title: localized(row.title) || row.id, detail: [row.record_scope, row.achieved_on, localized(row.value)].filter(Boolean).join(" · ") })),
+      ...(rankings.data ?? []).map((row) => ({ id: row.id, table: "rankings" as const, kind: "Ranking" as const, title: localized(row.ranking_title) || "Ranking entry", detail: ["Rank " + row.rank_number, row.ranking_date].join(" · ") })),
+    ];
+    setItems(next);
+    setLoading(false);
+  }, [client]);
+
+  useEffect(() => {
+    void refresh().catch(() => { setLoading(false); setNotice("Could not load pending records."); });
+  }, [refresh]);
+
+  async function decide(item: ReviewItem, approve: boolean) {
+    if (!client) return;
+    setBusyId(item.id);
+    setNotice("");
+    try {
+      const verificationStatus = approve ? "verified" : "rejected";
+      let error: { message: string } | null = null;
+
+      if (item.table === "matches") {
+        const result = await client.from("matches").update({
+          verification_status: verificationStatus,
+          is_public: approve,
+        }).eq("id", item.id);
+        error = result.error;
+      } else if (item.table === "records") {
+        const result = await client.from("records").update({
+          verification_status: verificationStatus,
+          verified_by: approve ? actorId : null,
+          verified_at: approve ? new Date().toISOString() : null,
+        }).eq("id", item.id);
+        error = result.error;
+      } else {
+        const result = await client.from(item.table).update({ verification_status: verificationStatus }).eq("id", item.id);
+        error = result.error;
+      }
+      if (error) throw error;
+
+      const audit = await client.from("admin_audit_log").insert({
+        actor_id: actorId,
+        action: approve ? "verify" : "reject",
+        entity_type: item.table,
+        entity_id: item.id,
+        after_data: { verification_status: verificationStatus, is_public: item.table === "matches" ? approve : undefined },
+      });
+      if (audit.error) throw new Error("The status changed, but the audit entry could not be saved: " + audit.error.message);
+
+      setNotice(approve ? item.kind + " verified." : item.kind + " rejected.");
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not update this record.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return (
+    <section className="content-card admin-section admin-review-queue">
+      <div className="admin-section-title">
+        <div><span className="eyebrow">QUALITY CONTROL</span><h2>Verification queue</h2></div>
+        <span><ClipboardCheck size={13}/>{items.length} pending</span>
+      </div>
+      {notice && <p className="admin-notice" role="status">{notice}</p>}
+      {loading ? <p className="search-hint">Loading pending records…</p>
+        : items.length === 0 ? <EmptyState compact title="No pending records" body="New entries from the sports data desk will appear here for verification."/>
+        : <div className="admin-review-list">{items.map((item) => (
+          <div className="admin-review-row" key={item.table + ":" + item.id}>
+            <div className="admin-review-copy"><span>{item.kind}</span><strong>{item.title}</strong><small>{item.detail}</small></div>
+            <div className="admin-review-actions">
+              <button className="admin-primary-button" onClick={() => void decide(item, true)} disabled={Boolean(busyId)}><CheckCircle2 size={13}/> Verify</button>
+              <button className="admin-secondary-button" onClick={() => void decide(item, false)} disabled={Boolean(busyId)}><XCircle size={13}/> Reject</button>
+            </div>
+          </div>
+        ))}</div>}
+    </section>
+  );
+}
