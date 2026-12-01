@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Activity, BookOpen, CheckCircle2, ClipboardList, Database, LogOut, ShieldCheck, Trophy, Users } from "lucide-react";
 import EmptyState from "../components/EmptyState";
+import AdminDataManager from "../components/AdminDataManager";
 import { supabase } from "../lib/supabase";
 
 type Role = "admin" | "sports_data_admin" | "editor";
@@ -264,6 +265,8 @@ export default function AdminPage() {
         <div className="admin-metric"><BookOpen size={18}/><strong>{counts.articles}</strong><span>Articles</span></div>
       </div>
       <p className="admin-total"><Database size={14}/> {totalRecords} stored records across the admin overview.</p>
+
+      {canManageSports && <AdminDataManager />}
 
       {canManageSports && (
         <section className="content-card admin-section">
