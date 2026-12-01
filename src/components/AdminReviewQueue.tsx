@@ -14,7 +14,7 @@ function localized(value: unknown): string {
   return typeof item.en === "string" ? item.en : typeof item.hi === "string" ? item.hi : "";
 }
 
-export default function AdminReviewQueue({ actorId }: { actorId: string }) {
+export default function AdminReviewQueue() {
   const client = supabase;
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(Boolean(client));
