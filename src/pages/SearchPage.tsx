@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { sports as fallbackSports } from "../data/sports";
 import { pageDetails } from "../data/pages";
 import { useSports } from "../hooks/useSports";
 import { supabase } from "../lib/supabase";
@@ -34,7 +33,8 @@ export default function SearchPage() {
 
   useEffect(() => {
     const safeQuery = query.trim().replace(/[^\p{L}\p{N} -]/gu, "").trim();
-    if (!supabase || safeQuery.length < 2) {
+    const client = supabase;
+    if (!client || safeQuery.length < 2) {
       setDatabaseResults([]);
       setSearching(false);
       return;
@@ -45,16 +45,16 @@ export default function SearchPage() {
       const pattern = "%" + safeQuery + "%";
       setSearching(true);
       void Promise.all([
-        supabase.from("athletes").select("slug,full_name")
+        client.from("athletes").select("slug,full_name")
           .eq("is_active", true).eq("verification_status", "verified")
           .ilike("full_name", pattern).limit(5),
-        supabase.from("teams").select("slug,short_name,name")
+        client.from("teams").select("slug,short_name,name")
           .eq("is_active", true).eq("verification_status", "verified")
           .or("slug.ilike." + pattern + ",short_name.ilike." + pattern).limit(5),
-        supabase.from("competitions").select("slug,name")
+        client.from("competitions").select("slug,name")
           .eq("is_active", true).eq("verification_status", "verified")
           .ilike("name->>en", pattern).limit(5),
-        supabase.from("articles").select("slug,title")
+        client.from("articles").select("slug,title")
           .eq("status", "published").ilike("title", pattern).limit(5),
       ]).then(([athletes, teams, competitions, articles]) => {
         if (!active) return;
