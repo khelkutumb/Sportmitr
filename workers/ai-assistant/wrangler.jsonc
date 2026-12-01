@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sportmitr-ai-assistant",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "SUPABASE_URL": "https://gfwhqbvyiorqcglzufyl.supabase.co",
+    "APP_ORIGINS": "https://sportmitr.pages.dev"
+  },
+  "ai": { "binding": "AI" }
+}
