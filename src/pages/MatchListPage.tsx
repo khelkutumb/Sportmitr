@@ -36,7 +36,7 @@ const titleByMode: Record<MatchListMode, string> = {
 };
 const descriptionByMode: Record<MatchListMode, string> = {
   live: "Live match centres from verified sources.",
-  upcoming: "Fixtures with confirmed start times and competition details.",
+  upcoming: "Fixtures with verified dates and source-reported kickoff details.",
   results: "Completed matches and their verified results.",
 };
 
@@ -92,7 +92,9 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
       if (mode === "live") {
         request = request.eq("status", "live");
       } else if (mode === "upcoming") {
-        request = request.in("status", ["scheduled", "delayed"]).gte("scheduled_at", new Date().toISOString()).order("scheduled_at", { ascending: true });
+        const now = new Date();
+        const startOfTodayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+        request = request.in("status", ["scheduled", "delayed"]).gte("scheduled_at", startOfTodayUtc).order("scheduled_at", { ascending: true });
       } else {
         request = request.eq("status", "completed").order("completed_at", { ascending: false });
       }
@@ -127,7 +129,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
         <div className="content-card"><EmptyState title="Could not load matches" body="The match service is temporarily unavailable. Please try again later."/></div>
       ) : matches.length === 0 ? (
         <div className="content-card">
-          <EmptyState body="No verified matches are available in this section yet. Sportmitr will show fixtures and results after a licensed or official data source is connected."/>
+          <EmptyState body="No verified matches are available in this section yet. Imported records appear here after their source details and results have been reviewed and approved."/>
         </div>
       ) : (
         <div className="match-list">
