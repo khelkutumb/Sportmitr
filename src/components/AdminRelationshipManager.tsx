@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Users, UserPlus } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -19,6 +20,7 @@ export default function AdminRelationshipManager() {
   const [athleteId, setAthleteId] = useState("");
   const [teamId, setTeamId] = useState("");
   const [competitionId, setCompetitionId] = useState("");
+  const [entryType, setEntryType] = useState<"team" | "athlete">("team");
   const [role, setRole] = useState("");
   const [shirtNumber, setShirtNumber] = useState("");
   const [groupName, setGroupName] = useState("");
@@ -49,7 +51,7 @@ export default function AdminRelationshipManager() {
   const optionsTeams = teams.filter((item) => item.sport_id === sportId);
   const optionsCompetitions = competitions.filter((item) => item.sport_id === sportId);
 
-  async function save(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!client) return;
     setBusy(true);
@@ -72,9 +74,9 @@ export default function AdminRelationshipManager() {
         if (!competitionId) throw new Error("Choose a competition.");
         const { error } = await client.from("competition_participants").insert({
           competition_id: competitionId,
-          participant_type: "team",
-          team_id: teamId || null,
-          athlete_id: athleteId || null,
+          participant_type: entryType,
+          team_id: entryType === "team" ? teamId : null,
+          athlete_id: entryType === "athlete" ? athleteId : null,
           group_name: groupName.trim() || null,
           seed_number: seedNumber ? Number(seedNumber) : null,
           verification_status: "pending",
@@ -121,10 +123,10 @@ export default function AdminRelationshipManager() {
           </>
         ) : (
           <>
-            <label>Entry type<select value={teamId ? "team" : "athlete"} onChange={(event) => { setTeamId(""); setAthleteId(""); if (event.target.value === "team") setAthleteId(""); else setTeamId(""); }}>
+            <label>Entry type<select value={entryType} onChange={(event) => { setEntryType(event.target.value as "team" | "athlete"); setTeamId(""); setAthleteId(""); }}>
               <option value="team">Team entry</option><option value="athlete">Individual athlete entry</option>
             </select></label>
-            {teamId !== "" || athleteId === "" ? (
+            {entryType === "team" ? (
               <label>Team<select value={teamId} onChange={(event) => setTeamId(event.target.value)}><option value="">Choose team</option>{optionsTeams.map((item) => <option key={item.id} value={item.id}>{item.name.en ?? item.slug}</option>)}</select></label>
             ) : (
               <label>Athlete<select value={athleteId} onChange={(event) => setAthleteId(event.target.value)}><option value="">Choose athlete</option>{optionsAthletes.map((item) => <option key={item.id} value={item.id}>{item.full_name}</option>)}</select></label>
