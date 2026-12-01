@@ -140,9 +140,10 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
             const resultLabel = match.result?.summary == null ? "" : String(match.result.summary);
             const score = displayValue(match.score_summary);
             const sourceLocalTime = typeof match.sport_data?.source_local_time === "string" ? match.sport_data.source_local_time : "";
-            const dateValue = mode === "results" ? match.completed_at ?? match.scheduled_at : match.scheduled_at;
+            const sourceLocalDate = typeof match.sport_data?.source_local_date === "string" ? match.sport_data.source_local_date : "";
+            const dateValue = sourceLocalDate ? `${sourceLocalDate}T12:00:00Z` : (mode === "results" ? match.completed_at ?? match.scheduled_at : match.scheduled_at);
             const dateLabel = dateValue
-              ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium" }).format(new Date(dateValue))
+              ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(dateValue))
               : "Time to be confirmed";
             return (
               <Link className="match-card match-card-link" key={match.id} to={"/matches/" + match.slug} aria-label={"Open match centre: " + participants.map((participant) => participantName(participant, language)).join(" versus ")}>
