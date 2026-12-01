@@ -1,26 +1,40 @@
-# Sportmitr visual direction
+# Sportmitr design system — editorial sports experience
 
-Sportmitr is an India-first, multilingual sports discovery and information product. Its interface should feel like a current sports desk: editorial clarity, scoreline readability and quick access to a fan's chosen competitions. It must not look like a betting product, fantasy-money dashboard or a generic analytics SaaS.
+## Design intent
+Sportmitr should feel like an independent, confident sports publication with the utility of a modern sports app. It is energetic, human and rooted in real sport—not a generic AI dashboard, betting product or fantasy-money interface.
 
-## Visual system
-- Ground: cool, light neutral surfaces for long reading sessions, with an optional deep navy theme.
-- Primary: navy/blue for navigation and primary actions. Red is reserved for live states and occasional important actions.
-- Typography: native system UI fonts for body text, with Impact/Arial Narrow fallbacks for display headings. Fonts are not fetched from third-party CDNs.
-- Information hierarchy: participants and scores first, competition/source context second, supporting metadata last. Unknown data is labelled unavailable or unverified.
-- Density: compact enough to scan fixtures and directories, but body copy and controls remain comfortably readable.
-- Motion: brief route transitions and state feedback only; obey reduced-motion preferences. Motion never hides essential content or fabricates live activity.
-- Icons: one Lucide stroke family. No emoji used as UI icons.
-- Mobile: five-item bottom navigation, 44px minimum controls, safe-area padding and single-column match/news reading.
+## Palette
+- Paper: warm off-white (#f5f3ed) for the main canvas.
+- Surface: soft white (#fffefa) for cards and reading areas.
+- Ink: deep charcoal-green (#1d2a24) for typography.
+- Primary: forest green (#174b3d) for navigation and primary actions.
+- Accent: warm match-day orange (#f16c43) for important actions and highlights.
+- Live: restrained red/orange only for genuine live states.
+- Dark theme: deep green-black surfaces with readable muted text.
 
-## Audience and usage scene
-Fans in India use Sportmitr between work, study, travel and match time on mid-range phones. The surface should make it easy to check verified information in a few seconds, then open a match centre or detail page without getting lost.
+## Typography
+Use a natural system sans-serif stack. Use weight, size and spacing for hierarchy. Avoid oversized condensed display fonts, all-caps-heavy layouts and decorative typography.
 
-## Deliberately excluded
-No paywall, gambling language, fake live ticker, unverified scoreboards, decorative data visualisations without real data, oversized motion, gradient text, hidden-content reveal or copied third-party player photography.
+## Layout
+- Editorial rhythm: one strong lead area, then purposeful sections with varied density.
+- Use cards only when they group related information; avoid card-within-card and endless equal tiles.
+- Match scores and participants are the visual priority.
+- Directories use compact, legible rows and useful metadata.
+- News and article content should read like a publication, not a dashboard widget.
+- Desktop navigation should stay quiet; mobile navigation should remain thumb-friendly.
+- Keep 44px minimum touch targets and safe-area insets.
 
-## UI quality gates
-- Body text defaults to 16px and longer copy stays around 65–75 characters per line.
-- Text contrast targets WCAG AA (4.5:1 for normal text).
-- Forms have visible labels, useful autocomplete, clear loading/error/success states and 44px actions.
-- Empty, error and loading states explain the situation and provide the next useful action.
-- Validate at 375px, 768px, 1024px and 1440px widths.
+## Interaction
+- Motion is subtle and purposeful: hover/focus feedback, route changes and state transitions only.
+- Respect reduced-motion settings.
+- No glowing orbits, glassmorphism, fake activity indicators, gradient text, or invented stats.
+- Use one Lucide icon family. Icons support labels, not replace them.
+
+## Data integrity
+Unknown, unavailable and unverified sports data must remain clearly labelled. Never fabricate a score, live status, statistic, image or source.
+
+## Accessibility and responsive quality gates
+- Maintain WCAG AA text contrast.
+- Visible keyboard focus and semantic labels.
+- Validate at 375px, 768px, 1024px and 1440px.
+- Empty, loading, error and success states explain what happened and the next useful action.
