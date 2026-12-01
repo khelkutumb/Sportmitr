@@ -56,7 +56,10 @@ export default function AdminReviewQueue() {
       ...(competitions.data ?? []).map((row) => ({ id: row.id, table: "competitions" as const, kind: "Competition" as const, title: localized(row.name) || row.slug, detail: [row.slug, row.competition_format].filter(Boolean).join(" · ") })),
       ...(matches.data ?? []).map((row) => {
         const participants = [...(row.match_participants ?? [])].sort((a, b) => a.participant_order - b.participant_order);
-        const names = participants.map((participant) => localized(participant.teams?.name) || participant.teams?.short_name || "Team").join(" vs ");
+        const names = participants.map((participant) => {
+          const team = Array.isArray(participant.teams) ? participant.teams[0] : participant.teams;
+          return localized(team?.name) || team?.short_name || "Team";
+        }).join(" vs ");
         const score = row.score_summary && typeof row.score_summary === "object" && typeof row.score_summary.display === "string" ? row.score_summary.display : "";
         const sourceFile = row.sport_data && typeof row.sport_data === "object" && typeof row.sport_data.source_dataset === "string" ? row.sport_data.source_dataset : "";
         const matchDate = row.scheduled_at?.slice(0, 10) ?? "";
