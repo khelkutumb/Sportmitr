@@ -22,7 +22,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[role=button]:focus-vis
 
 
 /* Match list */
-.match-list{display:grid;gap:12px}.match-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:17px 19px;box-shadow:var(--shadow)}
+.match-list{display:grid;gap:12px}.match-card-link{display:block;color:inherit;text-decoration:none;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}.match-card-link:hover{border-color:var(--blue);transform:translateY(-1px)}.match-card-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.match-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:17px 19px;box-shadow:var(--shadow)}
 .match-card-top,.match-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .match-sport{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
 .match-status{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;text-transform:capitalize;background:var(--surface-soft);color:var(--muted)}
