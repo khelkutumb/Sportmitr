@@ -3,8 +3,8 @@ import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import EmptyState from "./EmptyState";
 import { supabase } from "../lib/supabase";
 
-type ReviewTable = "athletes" | "teams" | "competitions" | "matches" | "records" | "rankings";
-type ReviewKind = "Athlete" | "Team" | "Competition" | "Match" | "Record" | "Ranking";
+type ReviewTable = "athletes" | "teams" | "competitions" | "matches" | "records" | "rankings" | "team_memberships" | "competition_participants";
+type ReviewKind = "Athlete" | "Team" | "Competition" | "Match" | "Record" | "Ranking" | "Team membership" | "Competition entry";
 type ReviewItem = { id: string; table: ReviewTable; kind: ReviewKind; title: string; detail: string };
 
 function localized(value: unknown): string {
@@ -24,13 +24,15 @@ export default function AdminReviewQueue({ actorId }: { actorId: string }) {
   const refresh = useCallback(async () => {
     if (!client) return;
     setLoading(true);
-    const [athletes, teams, competitions, matches, records, rankings] = await Promise.all([
+    const [athletes, teams, competitions, matches, records, rankings, memberships, entries] = await Promise.all([
       client.from("athletes").select("id,full_name,slug,discipline").eq("verification_status", "pending").limit(30),
       client.from("teams").select("id,name,slug,short_name").eq("verification_status", "pending").limit(30),
       client.from("competitions").select("id,name,slug,competition_format").eq("verification_status", "pending").limit(30),
       client.from("matches").select("id,slug,status,scheduled_at").eq("verification_status", "pending").limit(30),
       client.from("records").select("id,title,record_scope,achieved_on,value").eq("verification_status", "pending").limit(30),
       client.from("rankings").select("id,ranking_title,ranking_date,rank_number").eq("verification_status", "pending").limit(30),
+      client.from("team_memberships").select("id,membership_role,athletes(full_name),teams(name)").eq("verification_status", "pending").limit(30),
+      client.from("competition_participants").select("id,group_name,seed_number,participant_type,teams(name),athletes(full_name),competitions(name)").eq("verification_status", "pending").limit(30),
     ]);
 
     const next: ReviewItem[] = [
@@ -40,6 +42,8 @@ export default function AdminReviewQueue({ actorId }: { actorId: string }) {
       ...(matches.data ?? []).map((row) => ({ id: row.id, table: "matches" as const, kind: "Match" as const, title: row.slug, detail: [row.status, row.scheduled_at].filter(Boolean).join(" · ") })),
       ...(records.data ?? []).map((row) => ({ id: row.id, table: "records" as const, kind: "Record" as const, title: localized(row.title) || row.id, detail: [row.record_scope, row.achieved_on, localized(row.value)].filter(Boolean).join(" · ") })),
       ...(rankings.data ?? []).map((row) => ({ id: row.id, table: "rankings" as const, kind: "Ranking" as const, title: localized(row.ranking_title) || "Ranking entry", detail: ["Rank " + row.rank_number, row.ranking_date].join(" · ") })),
+      ...(memberships.data ?? []).map((row) => ({ id: row.id, table: "team_memberships" as const, kind: "Team membership" as const, title: localized(row.athletes) || "Athlete roster entry", detail: [localized(row.teams), row.membership_role].filter(Boolean).join(" · ") })),
+      ...(entries.data ?? []).map((row) => ({ id: row.id, table: "competition_participants" as const, kind: "Competition entry" as const, title: localized(row.teams) || localized(row.athletes) || "Competition entrant", detail: [localized(row.competitions), row.participant_type, row.group_name, row.seed_number ? "Seed " + row.seed_number : ""].filter(Boolean).join(" · ") })),
     ];
     setItems(next);
     setLoading(false);
