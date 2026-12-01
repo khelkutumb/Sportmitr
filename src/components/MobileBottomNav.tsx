@@ -4,11 +4,11 @@ import { NavLink } from "react-router-dom";
 import { CalendarDays, Heart, Home, Radio, Search } from "lucide-react";
 
 const destinations = [
-  { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/live", label: "Live", icon: Radio },
-  { to: "/upcoming", label: "Fixtures", icon: CalendarDays },
-  { to: "/search", label: "Search", icon: Search },
-  { to: "/favourites", label: "Saved", icon: Heart },
+  { to: "/", labelKey: "nav.home", icon: Home, end: true },
+  { to: "/live", labelKey: "nav.live", icon: Radio },
+  { to: "/upcoming", labelKey: "nav.upcoming", icon: CalendarDays },
+  { to: "/search", labelKey: "search.title", icon: Search },
+  { to: "/favourites", labelKey: "nav.favourites", icon: Heart },
 ];
 
 export default function MobileBottomNav() {
@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }}
     >
-      {destinations.map(({ to, label, icon: Icon, end }) => (
+      {destinations.map(({ to, labelKey, icon: Icon, end }) => (
         <motion.div
           key={to}
           className="mobile-bottom-nav-item"
@@ -33,11 +33,11 @@ export default function MobileBottomNav() {
           <NavLink
             to={to}
             end={end}
-            aria-label={label === "Home" ? t("nav.home") : label}
+            aria-label={t(labelKey)}
             className={({ isActive }) => isActive ? "active" : undefined}
           >
             <span className="mobile-bottom-nav-icon"><Icon size={19} strokeWidth={2} aria-hidden="true" /></span>
-            <span className="mobile-bottom-nav-label">{label}</span>
+            <span className="mobile-bottom-nav-label">{t(labelKey)}</span>
           </NavLink>
         </motion.div>
       ))}

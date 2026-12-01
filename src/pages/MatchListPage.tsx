@@ -16,6 +16,7 @@ type Participant = {
   teams: { name: LocalizedName; short_name: string | null } | null;
   athletes: { full_name: string } | null;
 };
+type MatchSource = { display_name?: string; attribution_text?: string | null; public_url?: string | null } | null;
 type MatchRow = {
   id: string;
   slug: string;
@@ -27,6 +28,7 @@ type MatchRow = {
   score_summary: Record<string, unknown> | string | null;
   sports: { slug: string; name: LocalizedName } | null;
   match_participants: Participant[];
+  source: MatchSource;
 };
 
 const titleByMode: Record<MatchListMode, string> = {
@@ -83,7 +85,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
       try {
         let request = client
           .from("matches")
-          .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
+          .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),source:data_sources(display_name,attribution_text,public_url),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
           .eq("is_public", true)
           .eq("verification_status", "verified");
 
@@ -163,6 +165,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
                   <span><CalendarClock size={13}/>{dateLabel}</span>
                   {venueLabel && <span><MapPin size={13}/>{venueLabel}</span>}
                   {resultLabel && <span><Trophy size={13}/>{resultLabel}</span>}
+                  {(match.source?.attribution_text || match.source?.display_name) && <span aria-label="Data source">{match.source.attribution_text || "Source: " + match.source.display_name}</span>}
                 </div>
               </Link>
               </motion.div>

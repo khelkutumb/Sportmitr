@@ -561,3 +561,26 @@ body { font-size: 16px; }
   .page-content { padding-bottom: 106px; }
   .site-footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
+
+
+.match-source-attribution {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.match-card-footer [aria-label="Data source"] {
+  font-size: 10px;
+  line-height: 1.45;
+}
+@media (max-width: 760px) {
+  .mobile-bottom-nav-label {
+    max-width: 100%;
+    padding-inline: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
