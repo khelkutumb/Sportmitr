@@ -13,7 +13,7 @@
 - Hosting: Cloudflare Pages is the target; deployment configuration and production domain remain to be connected.
 
 ## Data integrity
-Production match, ranking, record and athlete data must carry provenance (source and retrieval/update time). Only verified/published information is shown publicly. Missing data is represented as unavailable, not estimated or fabricated.
+Production match, ranking, record and athlete data must carry provenance (source and retrieval/update time). Only verified/published information is shown publicly. Missing data is represented as unavailable, not estimated or fabricated. An initial 2026 football snapshot from OpenFootball has been staged in Supabase for five top-flight competitions; imported entities remain pending and matches remain private until review. See docs/2026-sports-data-import.md for counts, freshness limitations and licence notes.
 
 ## SEO limitation
 The current Vite shell is client-rendered. Production SEO requirements call for prerendering or server rendering of indexable sport, athlete, team, tournament and article pages, plus canonical URLs, sitemap, hreflang, structured data and metadata. This must be implemented before launch; the current client-only build is not SEO-complete.
