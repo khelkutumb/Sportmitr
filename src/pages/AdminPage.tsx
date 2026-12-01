@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Activity, BookOpen, CheckCircle2, ClipboardList, Database, LogOut, ShieldCheck, Trophy, Users } from "lucide-react";
+import { Activity, BookOpen, CheckCircle2, ClipboardList, Database, LogOut, ShieldCheck, Trophy, Users, Sparkles } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import AdminDataManager from "../components/AdminDataManager";
 import AdminReviewQueue from "../components/AdminReviewQueue";
@@ -266,6 +267,7 @@ export default function AdminPage() {
         <div className="admin-metric"><BookOpen size={18}/><strong>{counts.articles}</strong><span>Articles</span></div>
       </div>
       <p className="admin-total"><Database size={14}/> {totalRecords} stored records across the admin overview.</p>
+      {canManageEditorial && <Link to="/admin/ai" className="admin-ai-entry"><Sparkles size={17}/> Open AI editorial assistant <span>Draft, summarise and translate permitted source material</span></Link>}
 
       {canManageSports && <AdminDataManager />}
       {canManageSports && <AdminReviewQueue />}
