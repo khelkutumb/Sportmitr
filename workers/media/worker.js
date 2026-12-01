@@ -200,7 +200,7 @@ export default {
         return json({ error: "Invalid upload reference" }, 400, corsHeaders);
       }
 
-      const object = await env.R2_MEDIA.head(objectKey);
+      const object = await env.R2_MEDIA.get(objectKey);
       if (!object) return json({ error: "Uploaded object not found" }, 404, corsHeaders);
       const mime = object.httpMetadata?.contentType || "";
       const extension = allowedTypes[mime];
