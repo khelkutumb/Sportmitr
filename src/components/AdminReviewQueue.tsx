@@ -63,7 +63,9 @@ export default function AdminReviewQueue() {
         const score = row.score_summary && typeof row.score_summary === "object" && typeof row.score_summary.display === "string" ? row.score_summary.display : "";
         const sourceFile = row.sport_data && typeof row.sport_data === "object" && typeof row.sport_data.source_dataset === "string" ? row.sport_data.source_dataset : "";
         const matchDate = row.scheduled_at?.slice(0, 10) ?? "";
-        return { id: row.id, table: "matches" as const, kind: "Match" as const, title: names || row.slug, detail: [row.status, matchDate, score, sourceFile].filter(Boolean).join(" · ") };
+        const statusUnverified = row.sport_data && typeof row.sport_data === "object" && row.sport_data.source_status_unverified === true;
+        const statusLabel = statusUnverified ? "No full-time result · status unverified" : row.status;
+        return { id: row.id, table: "matches" as const, kind: "Match" as const, title: names || row.slug, detail: [statusLabel, matchDate, score, sourceFile].filter(Boolean).join(" · ") };
       }),
       ...(records.data ?? []).map((row) => ({ id: row.id, table: "records" as const, kind: "Record" as const, title: localized(row.title) || row.id, detail: [row.record_scope, row.achieved_on, localized(row.value)].filter(Boolean).join(" · ") })),
       ...(rankings.data ?? []).map((row) => ({ id: row.id, table: "rankings" as const, kind: "Ranking" as const, title: localized(row.ranking_title) || "Ranking entry", detail: ["Rank " + row.rank_number, row.ranking_date].join(" · ") })),
