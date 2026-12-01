@@ -268,7 +268,7 @@ export default function AdminPage() {
       <p className="admin-total"><Database size={14}/> {totalRecords} stored records across the admin overview.</p>
 
       {canManageSports && <AdminDataManager />}
-      {canManageSports && <AdminReviewQueue actorId={session.user.id} />}
+      {canManageSports && <AdminReviewQueue />}
 
       {canManageSports && (
         <section className="content-card admin-section">
