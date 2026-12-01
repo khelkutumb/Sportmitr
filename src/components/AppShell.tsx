@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 
@@ -21,6 +22,13 @@ export default function AppShell({
         <main className="page-content" id="main-content">{children}</main>
         <footer className="site-footer">
           <span>© {currentYear} Sportmitr</span>
+          <nav className="footer-links" aria-label="Company and legal links">
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+            <Link to="/disclaimer">Disclaimer</Link>
+          </nav>
           <span>Built for every Indian sports fan.</span>
         </footer>
       </div>
