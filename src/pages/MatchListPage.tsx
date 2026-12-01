@@ -71,7 +71,8 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
   const language = i18n.resolvedLanguage?.startsWith("hi") ? "hi" : "en";
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setLoading(false);
       return;
     }
@@ -80,7 +81,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
     const load = async () => {
       setLoading(true);
       setError(false);
-      let request = supabase
+      let request = client
         .from("matches")
         .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
         .eq("is_public", true)
@@ -131,6 +132,8 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
           {matches.map((match) => {
             const participants = [...(match.match_participants ?? [])].sort((a,b) => a.participant_order - b.participant_order);
             const venue = match.venue?.name ?? match.venue?.city ?? match.venue?.ground;
+            const venueLabel = venue == null ? "" : String(venue);
+            const resultLabel = match.result?.summary == null ? "" : String(match.result.summary);
             const score = displayValue(match.score_summary);
             const dateValue = mode === "results" ? match.completed_at ?? match.scheduled_at : match.scheduled_at;
             const dateLabel = dateValue
@@ -155,8 +158,8 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
                 </div>
                 <div className="match-card-footer">
                   <span><CalendarClock size={13}/>{dateLabel}</span>
-                  {venue && <span><MapPin size={13}/>{String(venue)}</span>}
-                  {match.result?.summary && <span><Trophy size={13}/>{String(match.result.summary)}</span>}
+                  {venueLabel && <span><MapPin size={13}/>{venueLabel}</span>}
+                  {resultLabel && <span><Trophy size={13}/>{resultLabel}</span>}
                 </div>
               </article>
             );
