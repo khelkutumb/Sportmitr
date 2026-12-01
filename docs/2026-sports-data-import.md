@@ -2,7 +2,7 @@
 
 ## Current import
 
-On 2026-12-01, Sportmitr imported two OpenFootball datasets into the live Supabase database, filtered to the 2026 calendar year:
+On 2026-12-01, Sportmitr imported three open datasets into the live Supabase database, filtered to the 2026 calendar year:
 
 - English Premier League
 - Deutsche Bundesliga
@@ -10,18 +10,20 @@ On 2026-12-01, Sportmitr imported two OpenFootball datasets into the live Supaba
 - Italian Serie A
 - French Ligue 1
 - FIFA World Cup 2026 (72 group-stage matches and 32 knockout matches)
+- Formula One World Championship 2026 (23 rounds: 22 completed races and the scheduled Abu Dhabi finale)
 
 The five domestic leagues cover their 2025-26 and 2026-27 season files. The World Cup dataset covers 2026-06-11 through 2026-07-19.
 
 Verified database counts after import:
 
-- 1,816 match rows (1,712 from five domestic leagues + 104 World Cup matches)
-- 3,632 match participants
-- 158 team rows
-- 6 competition rows
-- 11 season rows
-- 1,226 rows with a full-time score in the source datasets
-- 590 domestic-league fixture rows without a full-time score in the source dataset
+- 1,839 match rows (1,712 domestic football + 104 World Cup + 23 Formula One)
+- 4,116 match participants
+- 169 team rows
+- 25 Formula One driver/athlete rows
+- 7 competition rows
+- 12 season rows
+- 1,248 completed match/race rows with source results
+- 591 scheduled rows without a completed result (590 domestic-league fixtures + the Abu Dhabi Grand Prix)
 
 ## Publication and verification
 
@@ -33,24 +35,28 @@ The dataset's `time` values do not provide a reliable timezone field. Sportmitr 
 
 ## Sources and licences
 
-- Domestic leagues: [OpenFootball football.json](https://github.com/openfootball/football.json), public domain / CC0 per its README. Registered as `data_sources.slug = openfootball-json`.
+- Domestic football leagues: [OpenFootball football.json](https://github.com/openfootball/football.json), public domain / CC0 per its README. Registered as `data_sources.slug = openfootball-json`.
 - FIFA World Cup: [OpenFootball worldcup](https://github.com/openfootball/worldcup), CC0 1.0 Universal per its LICENSE.md. Registered as `data_sources.slug = openfootball-worldcup`. FIFA's official site also publishes the 104-match tournament schedule and results.
+- Formula One: [F1DB](https://github.com/f1db/f1db), release `v2026.22.0`, CC BY 4.0. Registered as `data_sources.slug = f1db-cc-by-4`. F1DB requires attribution, a licence link and indicating modifications; the licence does not grant Formula One trademark or endorsement rights.
+- OpenF1 was not used for Sportmitr's public/commercial dataset because its free tier is explicitly intended for non-commercial use.
 - Sportmitr stores source provenance on imported rows. No athlete images or third-party images were copied to R2.
 
 ## Known gaps
 
-- This is five domestic football competitions plus one international tournament, not all football competitions.
-- It is not all sports, and it is not a live-score provider.
+- This is a football and Formula One starter set, not all football competitions or all sports.
+- It is not a live-score provider; no automatic refresh is deployed.
 - The domestic league snapshot is incomplete/stale and has not been independently reconciled with official competition records.
 - The World Cup dataset contains 104 completed matches and local kickoff times with UTC offsets, but those rows are still pending internal verification.
+- F1DB contains 22 completed races and one scheduled finale. Driver names and constructor names were enriched from the same pinned F1DB release. F1 data is still pending internal verification.
 - No Cricsheet matches have been imported yet. Cricsheet's data is large and has separate licensing conditions for different formats; ingestion needs a dedicated parser and attribution handling.
 - Do not mark imported rows verified or public in bulk. Verify each competition and match against authoritative sources first.
 
 ## Next steps
 
-1. Review the 1,816 pending match rows and source freshness; do not bulk-approve them.
+1. Review the 1,839 pending match rows and source freshness; do not bulk-approve them.
 2. Reconcile World Cup results against FIFA's official tournament records before approving those rows.
-3. Add more CC0 football competitions only after checking each source file and season coverage.
-4. Build a separate Cricsheet JSON/XML import path with licence-specific attribution.
-5. Evaluate official/free datasets for other sports individually.
-6. Add scheduled refresh only after source freshness and reconciliation checks are reliable.
+3. Reconcile F1DB race results and driver details against official FIA/F1 publications before approving those rows.
+4. Add more CC0 football competitions only after checking each source file and season coverage.
+5. Build a separate Cricsheet import path with licence-specific attribution and review its database share-alike implications.
+6. Evaluate official/free datasets for other sports individually.
+7. Add scheduled refresh only after source freshness and reconciliation checks are reliable.
