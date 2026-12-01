@@ -147,6 +147,11 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
   const sports = record(item.sports);
   const competition = record(item.competitions);
   const venue = record(item.venue);
+  const resultText = readable(item.result, language);
+  const scoreSummaryText = readable(item.score_summary, language);
+  const articleExcerpt = readable(item.excerpt, language);
+  const birthDate = readable(item.birth_date, language);
+  const updatedAt = readable(item.updated_at, language);
 
   return (
     <div className="standard-page detail-page">
@@ -171,8 +176,9 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
                 const team = record(participant.teams);
                 const athlete = record(participant.athletes);
                 const participantTitle = localText(team.name, language) || localText(team.short_name, language) || localText(athlete.full_name, language) || "Participant";
+                const participantRole = readable(participant.role, language);
                 return <div className="detail-participant" key={String(participant.participant_order ?? index)}>
-                  <span><strong>{participantTitle}</strong>{participant.role && <small>{String(participant.role)}</small>}</span>
+                  <span><strong>{participantTitle}</strong>{participantRole && <small>{participantRole}</small>}</span>
                   <span className="detail-score">{readable(participant.score, language) || readable(participant.outcome, language)}</span>
                 </div>;
               })}
@@ -182,14 +188,14 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
             <span><CalendarDays size={14}/>{readable(item.scheduled_at, language) || "Schedule not published"}</span>
             {Object.keys(venue).length > 0 && <span><MapPin size={14}/>{readable(venue, language)}</span>}
           </div>
-          {item.result && <p className="detail-description">{readable(item.result, language)}</p>}
-          {item.score_summary && <p className="detail-description">{readable(item.score_summary, language)}</p>}
+          {resultText && <p className="detail-description">{resultText}</p>}
+          {scoreSummaryText && <p className="detail-description">{scoreSummaryText}</p>}
         </section>
       )}
 
       {entity === "article" && (
         <section className="detail-section content-card article-body">
-          {item.excerpt && <p className="article-excerpt">{String(item.excerpt)}</p>}
+          {articleExcerpt && <p className="article-excerpt">{articleExcerpt}</p>}
           <div>{String(item.body_markdown ?? "")}</div>
         </section>
       )}
@@ -207,7 +213,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
             if (!readableValue) return null;
             return <div className="profile-row" key={key}><span>{prettyLabel(key)}</span><strong>{readableValue}</strong></div>;
           })}
-          {entity === "athlete" && item.birth_date && <div className="profile-row"><span>Date of birth</span><strong>{String(item.birth_date)}</strong></div>}
+          {entity === "athlete" && birthDate && <div className="profile-row"><span>Date of birth</span><strong>{birthDate}</strong></div>}
         </section>
       )}
 
@@ -230,7 +236,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
           {source.public_url && <a href={source.public_url} target="_blank" rel="noreferrer"><ExternalLink size={12}/> Open source</a>}
         </p>
       )}
-      {item.updated_at && <p className="detail-updated">Last updated: {new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(String(item.updated_at)))}</p>}
+      {updatedAt && <p className="detail-updated">Last updated: {new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(updatedAt))}</p>}
       <Link to="/" className="detail-back">← {language === "hi" ? "होम पर लौटें" : "Back to Sportmitr"}</Link>
     </div>
   );
