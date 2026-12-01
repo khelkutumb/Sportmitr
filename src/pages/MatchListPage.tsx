@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { CalendarClock, MapPin, Radio, Trophy } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { supabase } from "../lib/supabase";
@@ -140,7 +141,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
               ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))
               : "Time to be confirmed";
             return (
-              <article className="match-card" key={match.id}>
+              <Link className="match-card match-card-link" key={match.id} to={"/matches/" + match.slug} aria-label={"Open match centre: " + participants.map((participant) => participantName(participant, language)).join(" versus ")}>
                 <div className="match-card-top">
                   <span className="match-sport">{localized(match.sports?.name ?? null, language)}</span>
                   <span className={"match-status status-" + match.status}><Radio size={12}/>{match.status.replaceAll("_", " ")}</span>
@@ -161,7 +162,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
                   {venueLabel && <span><MapPin size={13}/>{venueLabel}</span>}
                   {resultLabel && <span><Trophy size={13}/>{resultLabel}</span>}
                 </div>
-              </article>
+              </Link>
             );
           })}
         </div>
