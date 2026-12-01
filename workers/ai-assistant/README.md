@@ -12,6 +12,10 @@ This Worker adds an authenticated AI helper for Sportmitr editors. It does **not
 
 Only users whose server-controlled `app_metadata.role` is `admin`, `editor`, or `sports_data_admin` can call it. User-editable metadata is not used for authorization. Inputs are limited to 12,000 characters. The model is instructed not to invent facts. AI output is a draft and must be checked before publication.
 
+## Deployment status
+
+The AI Worker has been deployed to `https://sportmitr-ai-assistant.sportmitr-edge.workers.dev`. The production and preview Pages environments are configured with `VITE_AI_WORKER_URL` pointing to this Worker. The `/health` endpoint and editor-only `/editorial-assist` route are published; authenticated end-to-end AI inference still needs a real editor-role session test.
+
 ## Deploy
 
 From this directory, use Wrangler after connecting the Cloudflare account:
