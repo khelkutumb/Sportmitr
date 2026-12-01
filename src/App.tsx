@@ -2,6 +2,7 @@ import {useEffect,useState} from "react";
 import {Route,Routes} from "react-router-dom";
 import AppShell from "./components/AppShell";
 import AdminPage from "./pages/AdminPage";
+import AdminAiPage from "./pages/AdminAiPage";
 import DirectoryPage from "./pages/DirectoryPage";
 import EntityDetailPage from "./pages/EntityDetailPage";
 import HomePage from "./pages/HomePage";
@@ -13,7 +14,7 @@ export default function App(){
  const [dark,setDark]=useState(()=>window.localStorage.getItem("sportmitr-theme")==="dark");
  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";window.localStorage.setItem("sportmitr-theme",dark?"dark":"light");},[dark]);
  return <AppShell dark={dark} onToggleTheme={()=>setDark(value=>!value)}><Routes>
- <Route path="/" element={<HomePage/>}/><Route path="/search" element={<SearchPage/>}/><Route path="/account" element={<UserSettingsPage mode="account"/>}/><Route path="/favourites" element={<UserSettingsPage mode="favourites"/>}/><Route path="/notifications" element={<UserSettingsPage mode="notifications"/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="/admin/login" element={<AdminPage/>}/>
+ <Route path="/" element={<HomePage/>}/><Route path="/search" element={<SearchPage/>}/><Route path="/account" element={<UserSettingsPage mode="account"/>}/><Route path="/favourites" element={<UserSettingsPage mode="favourites"/>}/><Route path="/notifications" element={<UserSettingsPage mode="notifications"/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="/admin/ai" element={<AdminAiPage/>}/><Route path="/admin/login" element={<AdminPage/>}/>
  <Route path="/sports" element={<DirectoryPage pageKey="sports"/>}/><Route path="/live" element={<DirectoryPage pageKey="live"/>}/><Route path="/upcoming" element={<DirectoryPage pageKey="upcoming"/>}/><Route path="/results" element={<DirectoryPage pageKey="results"/>}/>
  <Route path="/tournaments" element={<DirectoryPage pageKey="tournaments"/>}/><Route path="/athletes" element={<DirectoryPage pageKey="athletes"/>}/><Route path="/teams" element={<DirectoryPage pageKey="teams"/>}/><Route path="/records" element={<DirectoryPage pageKey="records"/>}/><Route path="/rankings" element={<DirectoryPage pageKey="rankings"/>}/>
  <Route path="/news" element={<DirectoryPage pageKey="news"/>}/><Route path="/articles" element={<DirectoryPage pageKey="articles"/>}/><Route path="/calendar" element={<DirectoryPage pageKey="calendar"/>}/><Route path="/achievements" element={<DirectoryPage pageKey="achievements"/>}/><Route path="/compare" element={<DirectoryPage pageKey="compare"/>}/>
