@@ -522,3 +522,42 @@ body { font-size: 16px; }
 .favourite-group h3 { margin: 0 0 12px; color: var(--text); font-size: 15px; font-weight: 750; }
 .favourite-group .search-hint { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; }
 .favourite-group .sports-grid { margin: 0; }
+
+
+/* Compact thumb-reach navigation on phones */
+.mobile-bottom-nav { display: none; }
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 7px 9px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 -8px 28px rgba(12, 28, 56, .08);
+  }
+  :root[data-theme="dark"] .mobile-bottom-nav { box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
+  .mobile-bottom-nav-item { min-width: 0; }
+  .mobile-bottom-nav a {
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 650;
+  }
+  .mobile-bottom-nav a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .mobile-bottom-nav-icon { width: 34px; height: 27px; display: grid; place-items: center; border-radius: 9px; }
+  .mobile-bottom-nav a.active { color: var(--blue); }
+  .mobile-bottom-nav a.active .mobile-bottom-nav-icon { background: var(--blue-soft); }
+  .mobile-bottom-nav-label { font-size: 10px; line-height: 1.2; }
+  .page-content { padding-bottom: 106px; }
+  .site-footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
