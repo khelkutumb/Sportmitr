@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { CalendarDays, FileText, Medal, ShieldCheck, Trophy, Users } from "lucide-react";
 import EmptyState from "../components/EmptyState";
@@ -67,7 +68,8 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [failed, setFailed] = useState(false);
-  const language = document.documentElement.lang === "hi" ? "hi" : "en";
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage?.startsWith("hi") ? "hi" : "en";
   const detail = pageDetails[pageKey];
 
   useEffect(() => {
@@ -131,6 +133,7 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
 
   const config = configs[pageKey];
   const route = config?.route ?? (pageKey === "calendar" ? "/matches/" : "/" + pageKey + "/");
+  const cardsAreLinked = Boolean(config || isCalendar);
   const isCalendar = pageKey === "calendar";
   const isRanking = pageKey === "rankings";
   const isStory = pageKey === "articles" || pageKey === "news";
@@ -162,16 +165,20 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
               : descriptionFor(row, pageKey, language);
             const href = hrefFor(row, pageKey, route);
             const Icon = isCalendar ? CalendarDays : isStory ? FileText : isRanking ? Trophy : pageKey === "records" || pageKey === "achievements" ? Medal : Users;
-            return (
-              <Link className="entity-card" to={href} key={textValue(row.id, language) || textValue(row.slug, language) || String(index)}>
+            const key = textValue(row.id, language) || textValue(row.slug, language) || String(index);
+            const cardContent = (
+              <>
                 <span className="entity-card-icon"><Icon size={18}/></span>
                 <span className="entity-card-copy">
                   <strong>{title}</strong>
                   {description && <small>{description}</small>}
-                  <em>{pageKey === "records" || pageKey === "achievements" || pageKey === "rankings" ? "Verified source" : "View details"}</em>
+                  <em>{cardsAreLinked ? "View details" : "Verified source"}</em>
                 </span>
-              </Link>
+              </>
             );
+            return cardsAreLinked
+              ? <Link className="entity-card" to={href} key={key}>{cardContent}</Link>
+              : <article className="entity-card" key={key}>{cardContent}</article>;
           })}
         </div>
       )}
