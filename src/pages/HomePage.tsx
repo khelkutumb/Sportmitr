@@ -3,8 +3,8 @@ import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import EmptyState from "../components/EmptyState";
 import SectionHeading from "../components/SectionHeading";
-import {sports} from "../data/sports";
-export default function HomePage(){const {t,i18n}=useTranslation();const hindi=i18n.resolvedLanguage?.startsWith("hi");return <div className="home-page">
+import {useSports} from "../hooks/useSports";
+export default function HomePage(){const {t,i18n}=useTranslation();const {sports}=useSports();const hindi=i18n.resolvedLanguage?.startsWith("hi");return <div className="home-page">
 <section className="hero-panel"><div className="hero-copy"><span className="hero-eyebrow"><span className="hero-dot"/> {t("home.eyebrow")}</span><h1>{t("home.title")}</h1><p>{t("home.subtitle")}</p><Link to="/sports" className="primary-link">{t("home.explore")} <ArrowRight size={17}/></Link></div><div className="hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-ball"><CircleDot size={62} strokeWidth={1.2}/></div><span className="hero-chip chip-one">CRICKET</span><span className="hero-chip chip-two">HOCKEY</span><span className="hero-chip chip-three">BADMINTON</span></div></section>
 <div className="home-grid">
 <section className="content-card"><SectionHeading title={t("home.liveTitle")} eyebrow="MATCH CENTRE" to="/live" action={t("home.viewAll")}/><EmptyState compact body={t("home.empty")}/></section>
