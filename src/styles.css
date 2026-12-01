@@ -119,3 +119,177 @@ button:active,.primary-link:active,.icon-button:active{transform:scale(.97)}
 
 .admin-ai-entry{display:flex;align-items:center;gap:10px;padding:14px 16px;margin:14px 0 22px;border:1px solid color-mix(in srgb,var(--blue) 25%,var(--line));border-radius:13px;background:linear-gradient(110deg,var(--blue-soft),var(--surface));color:var(--blue);font-size:12px;font-weight:800}.admin-ai-entry span{margin-left:auto;color:var(--muted);font-size:10px;font-weight:500}.ai-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.ai-form-footer small{color:var(--muted);font-size:10px}.ai-output{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.ai-output pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;line-height:1.8;background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:17px;color:var(--text)}.admin-ai-page .page-intro{padding-top:12px}
 @media(max-width:650px){.admin-ai-entry{align-items:flex-start;flex-wrap:wrap}.admin-ai-entry span{width:100%;margin-left:27px}.ai-form-footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Sportmitr UI refinement — clearer hierarchy, calmer surfaces, larger controls */
+:root{
+  --radius-card:18px;
+  --radius-control:12px;
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--blue) 24%,transparent);
+}
+html{scroll-behavior:smooth}
+body{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--blue) 75%,white);
+  outline-offset:3px;
+}
+.page-content{padding-top:34px;padding-bottom:48px}
+.page-intro{padding-bottom:28px}
+.page-intro h1{font-size:clamp(30px,3.4vw,40px);line-height:1.12;letter-spacing:-1.25px}
+.page-intro p{font-size:14px;line-height:1.75;max-width:720px}
+.eyebrow,.hero-eyebrow{font-size:10px;letter-spacing:1.35px}
+.content-card{border-radius:18px;padding:24px}
+.section-heading h2{font-size:19px;letter-spacing:-.45px}
+.text-link,.home-view-link{font-size:12px;min-height:36px}
+.topbar{height:76px;padding-inline:clamp(18px,3vw,38px)}
+.topbar-search{
+  min-height:44px;width:min(520px,58vw);border-radius:13px;
+  font-size:13px;padding-inline:15px;border-color:var(--line);
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.topbar-search:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:var(--focus-ring)}
+.topbar-search kbd{font-size:11px;min-width:27px;text-align:center;padding:3px 7px}
+.topbar-actions{gap:10px}
+.icon-button{min-width:42px;min-height:42px;justify-content:center;border:1px solid transparent;border-radius:12px}
+.icon-button:hover{background:var(--blue-soft);color:var(--blue)}
+.nav-link{min-height:42px;padding:10px 12px;font-size:13px;border-radius:11px}
+.sidebar{padding-top:27px}
+.sidebar-label{font-size:10px}
+.site-footer{gap:14px;flex-wrap:wrap;font-size:11px;line-height:1.7}
+.footer-links{display:flex;gap:10px 15px;flex-wrap:wrap}
+.footer-links a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+button:not(.icon-button),input,select,textarea{accent-color:var(--blue)}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{min-height:44px;border-radius:11px}
+.admin-primary-button,.admin-secondary-button{
+  min-height:44px;padding:11px 17px;border-radius:12px;font-size:13px;font-weight:750;
+  transition:transform .18s,box-shadow .18s,background .18s,border-color .18s;
+}
+.admin-primary-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px color-mix(in srgb,var(--blue) 20%,transparent)}
+.admin-secondary-button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button:disabled{cursor:not-allowed;opacity:.58}
+.search-input-wrap{min-height:62px;border-radius:15px;padding-inline:18px}
+.search-input-wrap input{font-size:15px}
+.search-result{min-height:62px;padding:14px 17px;border-radius:12px}
+.search-result strong{font-size:14px}
+.search-result small{font-size:11px}
+.search-hint{font-size:13px;line-height:1.7}
+.user-setting-link{min-height:76px;padding:17px;border-radius:15px}
+.user-setting-link strong{font-size:14px}
+.user-setting-link small{font-size:12px}
+.notification-option{min-height:70px;padding:15px 2px}
+.notification-option strong{font-size:14px}
+.notification-option small{font-size:12px;line-height:1.55}
+.favourite-sport-button{min-height:48px;border-radius:12px;padding:12px 14px}
+.empty-state{border-radius:14px;padding:24px}
+.empty-state h3{font-size:14px}
+.empty-state p{font-size:12px;line-height:1.65}
+.home-v2{gap:30px}
+.home-welcome{border-radius:22px;padding:clamp(28px,4vw,48px)}
+.welcome-copy h1{font-size:clamp(32px,3.6vw,46px);line-height:1.08;letter-spacing:-1.5px}
+.welcome-copy p{font-size:14px;line-height:1.7}
+.welcome-primary,.welcome-secondary{min-height:46px;padding:12px 16px;border-radius:13px;font-size:12px}
+.home-stat-strip{border-radius:18px;padding:15px 9px}
+.home-stat-strip strong{font-size:20px}
+.home-stat-strip small{font-size:11px}
+.home-section-head h2{font-size:25px;letter-spacing:-.8px}
+.home-section-head p{font-size:12px;line-height:1.6}
+.home-kicker{font-size:10px}
+.sport-filter{min-height:40px;padding:9px 15px;font-size:11px}
+.match-tile{padding:20px;border-radius:18px}
+.match-tile-top,.match-tile-bottom{font-size:10px}
+.match-tile-teams strong{font-size:15px}
+.match-tile-teams b{font-size:20px}
+.home-empty-live{padding:22px;border-radius:17px}
+.home-empty-live strong{font-size:14px}
+.home-empty-live p{font-size:12px;line-height:1.65}
+.upcoming-match-row{min-height:70px;padding:15px 17px}
+.upcoming-date{font-size:11px}
+.upcoming-teams strong{font-size:13px}
+.upcoming-teams small{font-size:11px}
+.home-story{min-height:74px;padding:15px 16px}
+.story-copy small{font-size:9px}
+.story-copy strong{font-size:13px}
+.story-copy em{font-size:11px}
+.sports-v2-grid{gap:12px}
+.sport-v2-card{min-height:62px;padding:13px 14px;border-radius:15px}
+.sport-v2-card strong{font-size:13px}
+.sport-v2-card small{font-size:10px}
+.home-bottom-actions a{min-height:44px;padding:12px 15px;border-radius:12px;font-size:12px}
+.match-skeleton{min-height:165px}
+@media(max-width:900px){
+  .page-content{padding:25px 24px 38px}
+  .sidebar{width:220px}
+  .app-main{margin-left:220px}
+}
+@media(max-width:650px){
+  body{font-size:14px}
+  .page-content{padding:20px 16px 32px}
+  .topbar{height:64px;padding-inline:13px;gap:9px}
+  .topbar-search{width:auto;flex:1;min-width:0;min-height:42px;padding-inline:11px;font-size:12px}
+  .topbar-actions{gap:3px}
+  .icon-button{min-width:40px;min-height:40px;padding:8px}
+  .page-intro{padding:8px 0 21px}
+  .page-intro h1{font-size:30px}
+  .page-intro p{font-size:13px}
+  .content-card{padding:18px;border-radius:16px}
+  .home-v2{gap:23px}
+  .home-welcome{padding:25px 20px;min-height:278px}
+  .welcome-copy h1{font-size:32px}
+  .welcome-copy p{font-size:12px}
+  .home-section-head h2{font-size:21px}
+  .home-stat-strip strong{font-size:18px}
+  .home-stat-strip small{font-size:10px}
+  .home-empty-live{padding:16px}
+  .home-empty-live strong{font-size:13px}
+  .home-empty-live p{font-size:11px}
+  .footer-links{gap:8px 12px}
+  .site-footer{padding:16px;display:grid;gap:9px}
+}
+@media(pointer:coarse){
+  .nav-link,.icon-button,.sport-filter,.home-bottom-actions a,.welcome-primary,.welcome-secondary,
+  .admin-primary-button,.admin-secondary-button,.favourite-sport-button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* Final control and mobile-navigation corrections */
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{min-height:44px;border-radius:11px}
+input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;flex:0 0 20px;border-radius:4px}
+.topbar-search{cursor:pointer;text-align:left;appearance:none;-webkit-appearance:none}
+.topbar-search:hover{background:var(--surface);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.mobile-menu{max-height:min(72vh,620px);overflow-y:auto;overscroll-behavior:contain;z-index:30;width:min(310px,calc(100vw - 24px));left:12px}
+.mobile-menu a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:9px;color:var(--text);font-size:13px;font-weight:600;text-decoration:none}
+.mobile-menu a:hover{background:var(--surface-soft);color:var(--blue)}
+.mobile-menu a.active{background:var(--blue-soft);color:var(--blue)}
+.entity-card-copy strong{font-size:14px}
+.entity-card-copy small{font-size:12px}
+.detail-section h2{font-size:18px}
+.detail-description{font-size:14px;line-height:1.8}
+.detail-participant strong{font-size:14px}
+.detail-participant small{font-size:12px}
+.detail-score{font-size:15px}
+.admin-form label{font-size:12px}
+.admin-form input,.admin-form select,.admin-form textarea{font-size:14px;border-radius:11px}
+.admin-notice{font-size:12px;line-height:1.65;padding:12px 14px;border-radius:11px}
+.admin-security-note{font-size:11px;line-height:1.6}
+@media(max-width:760px){.mobile-menu{top:calc(100% + 6px)}}
+
+
+/* Sidebar information architecture */
+.sidebar-nav{display:grid;gap:19px}
+.sidebar-group{display:grid;gap:7px;min-width:0}
+.sidebar-group-title{margin:0;padding:0 12px;color:#8093b2;font-size:9px;line-height:1.4;font-weight:850;letter-spacing:1.25px}
+.sidebar-group-links{display:grid;gap:3px}
+.sidebar-group .nav-link{min-height:41px}
+.sidebar-group .nav-link.active{background:linear-gradient(100deg,#294b83,#244477);box-shadow:inset 3px 0 #8eb0ff,0 5px 16px rgba(0,0,0,.08)}
+@media(max-width:760px){.sidebar-nav{gap:15px}}
+
+
+/* Keyboard skip navigation */
+.skip-link{position:fixed;top:10px;left:10px;z-index:1000;transform:translateY(-160%);padding:11px 15px;border-radius:10px;background:var(--blue);color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 25px rgba(0,0,0,.18)}
+.skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
+#main-content:focus{outline:none}
