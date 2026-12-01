@@ -70,7 +70,7 @@ export default function InformationPage() {
     event.preventDefault();
     const body = [`Name: ${name}`, `Reply email: ${email}`, "", message].join("\\n");
     const mailSubject = encodeURIComponent(`Sportmitr - ${subject || page.title}`);
-    window.location.href = `mailto:support@sportmitr.com?subject=${mailSubject}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:?subject=${mailSubject}&body=${encodeURIComponent(body)}`;
   }
   const hasForm = ["contact", "report", "feedback"].includes(key);
   return <div className="standard-page">
