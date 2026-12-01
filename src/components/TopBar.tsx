@@ -9,7 +9,7 @@ const mobileLinks=[
   {to:"/sports",key:"nav.sports"},{to:"/tournaments",key:"nav.tournaments"},{to:"/athletes",key:"nav.athletes"},{to:"/teams",key:"nav.teams"},
   {to:"/records",key:"nav.records"},{to:"/rankings",key:"nav.rankings"},{to:"/news",key:"nav.news"},{to:"/articles",key:"nav.articles"},
   {to:"/calendar",key:"nav.calendar"},{to:"/achievements",key:"nav.achievements"},{to:"/compare",key:"nav.compare"},
-  {to:"/favourites",key:"nav.favourites"},{to:"/notifications",key:"nav.notifications"},{to:"/about",key:"nav.about"},{to:"/contact",key:"nav.contact"}
+  {to:"/favourites",key:"nav.favourites"},{to:"/notifications",key:"nav.notifications"},{to:"/account",key:"nav.account"},{to:"/about",key:"nav.about"},{to:"/contact",key:"nav.contact"}
 ];
 export default function TopBar({dark,onToggleTheme}:{dark:boolean;onToggleTheme:()=>void}) {
 const {t}=useTranslation();const navigate=useNavigate();const [menuOpen,setMenuOpen]=useState(false);const language=i18n.resolvedLanguage?.startsWith("hi")?"hi":"en";
