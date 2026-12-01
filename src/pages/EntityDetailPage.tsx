@@ -64,6 +64,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
   const [item, setItem] = useState<DetailRecord | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -76,6 +77,7 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
       }
       setLoading(true);
 
+      try {
       let data: unknown = null;
       let error: { message: string } | null = null;
 
@@ -112,21 +114,25 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
       }
 
       if (!active) return;
-      if (error) setFailed(true);
+      if (error) { setFailed(true); setItem(null); }
       else setItem(data ? record(data) : null);
-      setLoading(false);
+      } catch {
+        if (active) { setFailed(true); setItem(null); }
+      } finally {
+        if (active) setLoading(false);
+      }
     };
 
     void load();
     return () => { active = false; };
-  }, [entity, slug]);
+  }, [entity, slug, retry]);
 
   if (loading) {
     return <div className="standard-page"><div className="content-card"><p className="search-hint">Loading verified information…</p></div></div>;
   }
 
   if (failed) {
-    return <div className="standard-page"><div className="content-card"><EmptyState title="Could not load this page" body="The Sportmitr database could not return this verified record. Please try again later."/></div></div>;
+    return <div className="standard-page"><div className="content-card"><EmptyState title="Could not load this page" body="The Sportmitr database could not return this verified record. Please try again."/><button type="button" className="retry-button" onClick={() => setRetry(value => value + 1)}>Try again</button></div></div>;
   }
 
   if (!item) {
@@ -221,10 +227,12 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
         </section>
       )}
 
-      {statistics.length > 0 && (
+      {entity === "match" && (
         <section className="detail-section content-card">
           <h2>Match statistics</h2>
-          {statistics.map((stat, index) => (
+          {statistics.length === 0 ? (
+            <EmptyState compact title="Statistics not available" body="No verified statistics have been published for this match. Unavailable values are not displayed as zero." />
+          ) : statistics.map((stat, index) => (
             <div className="statistics-panel" key={String(stat.segment_key ?? index)}>
               <h3>{prettyLabel(String(stat.segment_key ?? "Overall"))}</h3>
               {Object.entries(record(stat.statistics)).map(([key, value]) => (

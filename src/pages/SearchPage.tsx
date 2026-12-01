@@ -9,7 +9,7 @@ import { supabase } from "../lib/supabase";
 type SearchItem = {
   label: string;
   href: string;
-  type: "Sport" | "Athlete" | "Team" | "Tournament" | "Article" | "Section";
+  type: "Sport" | "Athlete" | "Team" | "Tournament" | "Article" | "Match" | "Section";
 };
 
 const sections: SearchItem[] = Object.entries(pageDetails).map(([key, value]) => ({
@@ -22,11 +22,14 @@ type AthleteRow = { slug: string; full_name: string };
 type TeamRow = { slug: string; short_name: string | null; name: Record<string, string> };
 type CompetitionRow = { slug: string; name: Record<string, string> };
 type ArticleRow = { slug: string; title: string };
+type MatchSearchRow = { slug: string; round_name: string | null; status: string };
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [databaseResults, setDatabaseResults] = useState<SearchItem[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { t, i18n } = useTranslation();
   const { sports } = useSports();
   const hindi = i18n.resolvedLanguage?.startsWith("hi");
@@ -37,6 +40,7 @@ export default function SearchPage() {
     if (!client || safeQuery.length < 2) {
       setDatabaseResults([]);
       setSearching(false);
+      setSearchFailed(false);
       return;
     }
 
@@ -44,6 +48,7 @@ export default function SearchPage() {
     const timer = window.setTimeout(() => {
       const pattern = "%" + safeQuery + "%";
       setSearching(true);
+      setSearchFailed(false);
       void Promise.all([
         client.from("athletes").select("slug,full_name")
           .eq("is_active", true).eq("verification_status", "verified")
@@ -55,9 +60,16 @@ export default function SearchPage() {
           .eq("is_active", true).eq("verification_status", "verified")
           .ilike("name->>en", pattern).limit(5),
         client.from("articles").select("slug,title")
-          .eq("status", "published").ilike("title", pattern).limit(5),
-      ]).then(([athletes, teams, competitions, articles]) => {
+          .eq("status", "published").lte("published_at", new Date().toISOString())
+          .ilike("title", pattern).limit(5),
+        client.from("matches").select("slug,round_name,status")
+          .eq("is_public", true).eq("verification_status", "verified")
+          .or("slug.ilike." + pattern + ",round_name.ilike." + pattern).limit(5),
+      ]).then(([athletes, teams, competitions, articles, matches]) => {
         if (!active) return;
+        if ([athletes, teams, competitions, articles, matches].some((result) => result.error)) {
+          throw new Error("Search request failed");
+        }
         const found: SearchItem[] = [];
         for (const row of (athletes.data ?? []) as AthleteRow[]) {
           found.push({ label: row.full_name, href: "/athletes/" + row.slug, type: "Athlete" });
@@ -71,9 +83,17 @@ export default function SearchPage() {
         for (const row of (articles.data ?? []) as ArticleRow[]) {
           found.push({ label: row.title, href: "/articles/" + row.slug, type: "Article" });
         }
+        for (const row of (matches.data ?? []) as MatchSearchRow[]) {
+          found.push({
+            label: row.round_name ? row.round_name + " · " + row.status.replaceAll("_", " ") : "Match · " + row.slug,
+            href: "/matches/" + row.slug,
+            type: "Match"
+          });
+        }
         setDatabaseResults(found);
+        setSearchFailed(false);
       }).catch(() => {
-        if (active) setDatabaseResults([]);
+        if (active) { setDatabaseResults([]); setSearchFailed(true); }
       }).finally(() => {
         if (active) setSearching(false);
       });
@@ -83,7 +103,7 @@ export default function SearchPage() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [query, hindi]);
+  }, [query, hindi, attempt]);
 
   const results = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
@@ -106,17 +126,24 @@ export default function SearchPage() {
       <div className="page-intro">
         <span className="eyebrow">DISCOVER</span>
         <h1>{t("search.title")}</h1>
-        <p>Search verified sports, athletes, teams, tournaments and published stories.</p>
+        <p>Search verified sports, athletes, teams, tournaments, matches and published stories.</p>
       </div>
-      <label className="search-input-wrap">
-        <Search size={21} />
-        <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("search.placeholder")} />
-        {query && <button onClick={() => setQuery("")} aria-label="Clear search">×</button>}
-      </label>
+      <div className="search-input-wrap" role="search">
+        <Search size={21} aria-hidden="true" />
+        <input
+          autoFocus
+          aria-label={t("search.placeholder")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t("search.placeholder")}
+        />
+        {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button>}
+      </div>
       <div className="search-results" aria-live="polite">
         {!query.trim() ? <p className="search-hint">{t("search.empty")}</p>
           : query.trim().length < 2 ? <p className="search-hint">Enter at least two characters.</p>
           : searching && results.length === 0 ? <p className="search-hint">Searching verified records…</p>
+          : searchFailed ? <div className="search-error" role="alert"><p>Search is temporarily unavailable. Check your connection and try again.</p><button type="button" className="retry-button" onClick={() => setAttempt(value => value + 1)}>Retry search</button></div>
           : results.length === 0 ? <p className="search-hint">{t("search.noResults")}</p>
           : results.map((item) => (
             <Link className="search-result" to={item.href} key={item.href}>
