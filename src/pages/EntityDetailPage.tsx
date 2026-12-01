@@ -86,27 +86,27 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
         data = response.data; error = response.error;
       } else if (entity === "athlete") {
         const response = await supabase.from("athletes")
-          .select("slug,full_name,display_name,nationality_code,birth_date,biography,discipline,position,profile,image_object_key,updated_at,source:data_sources(display_name,public_url)")
+          .select("slug,full_name,display_name,nationality_code,birth_date,biography,discipline,position,profile,image_object_key,updated_at,source:data_sources(display_name,public_url),team_memberships(membership_role,started_on,ended_on,is_current,teams(name,slug))")
           .eq("slug", slug).eq("is_active", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else if (entity === "team") {
         const response = await supabase.from("teams")
-          .select("slug,name,short_name,country_code,profile,logo_object_key,updated_at,source:data_sources(display_name,public_url)")
+          .select("slug,name,short_name,country_code,profile,logo_object_key,updated_at,source:data_sources(display_name,public_url),team_memberships(membership_role,shirt_number,is_current,athletes(full_name,slug,display_name))")
           .eq("slug", slug).eq("is_active", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else if (entity === "tournament") {
         const response = await supabase.from("competitions")
-          .select("slug,name,description,competition_format,governing_body,country_code,updated_at,source:data_sources(display_name,public_url),sports(name,slug)")
+          .select("slug,name,description,competition_format,governing_body,country_code,updated_at,source:data_sources(display_name,public_url),sports(name,slug),competition_participants(participant_type,entry_status,group_name,seed_number,final_position,points,teams(name,slug),athletes(full_name,slug,display_name))")
           .eq("slug", slug).eq("is_active", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else if (entity === "match") {
         const response = await supabase.from("matches")
-          .select("slug,status,scheduled_at,started_at,completed_at,round_name,venue,result,score_summary,sport_data,source_updated_at,updated_at,sports(name,slug),competitions(name,slug),source:data_sources(display_name,public_url),match_participants(participant_order,role,score,outcome,teams(name,short_name),athletes(full_name)),match_statistics(segment_key,statistics,schema_version)")
+          .select("slug,status,scheduled_at,started_at,completed_at,round_name,venue,result,score_summary,sport_data,source_updated_at,updated_at,sports(name,slug),competitions(name,slug),source:data_sources(display_name,public_url),match_participants(participant_order,role,score,outcome,teams(name,short_name),athletes(full_name)),match_statistics(segment_key,statistics,schema_version),match_events(event_key,event_type,period_key,elapsed_seconds,display_clock,sequence_number,outcome,details)")
           .eq("slug", slug).eq("is_public", true).eq("verification_status", "verified").maybeSingle();
         data = response.data; error = response.error;
       } else {
         const response = await supabase.from("articles")
-          .select("slug,title,excerpt,body_markdown,category,author_display_name,published_at,hero_object_key,sport_id,related_athlete_id,related_team_id,related_competition_id")
+          .select("slug,title,excerpt,body_markdown,category,author_display_name,published_at,hero_object_key,sport_id,related_athlete_id,related_team_id,related_competition_id,article_sources(citation_url,citation_title,citation_note,display_order,data_sources(display_name,public_url))")
           .eq("slug", slug).eq("status", "published").lte("published_at", new Date().toISOString()).maybeSingle();
         data = response.data; error = response.error;
       }
@@ -144,6 +144,10 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
   const description = readable(item.description, language);
   const participants = list(item.match_participants).sort((a, b) => Number(a.participant_order) - Number(b.participant_order));
   const statistics = list(item.match_statistics);
+  const events = list(item.match_events).sort((a, b) => Number(a.sequence_number) - Number(b.sequence_number));
+  const memberships = list(item.team_memberships);
+  const tournamentParticipants = list(item.competition_participants);
+  const citations = list(item.article_sources);
   const sports = record(item.sports);
   const competition = record(item.competitions);
   const venue = record(item.venue);
@@ -228,6 +232,96 @@ export default function EntityDetailPage({ entity }: { entity: DetailEntity }) {
               ))}
             </div>
           ))}
+        </section>
+      )}
+
+ 
+      {(entity === "athlete" || entity === "team") && memberships.length > 0 && (
+        <section className="detail-section content-card">
+          <h2>{entity === "athlete" ? "Team history" : "Squad"}</h2>
+          <div className="detail-related-list">
+            {memberships.map((membership, index) => {
+              const relatedTeam = record(membership.teams);
+              const relatedAthlete = record(membership.athletes);
+              const relatedName = entity === "athlete"
+                ? localText(relatedTeam.name, language) || localText(relatedTeam.slug, language)
+                : localText(relatedAthlete.display_name, language) || localText(relatedAthlete.full_name, language);
+              const relatedSlug = entity === "athlete" ? relatedTeam.slug : relatedAthlete.slug;
+              const href = entity === "athlete" ? "/teams/" + String(relatedSlug ?? "") : "/athletes/" + String(relatedSlug ?? "");
+              const meta = [
+                readable(membership.membership_role, language),
+                readable(membership.shirt_number, language),
+                membership.is_current === true ? "Current" : "",
+                readable(membership.started_on, language),
+                readable(membership.ended_on, language),
+              ].filter(Boolean).join(" · ");
+              return relatedSlug
+                ? <Link className="detail-related-row" to={href} key={String(relatedSlug)}><strong>{relatedName || "Related profile"}</strong><small>{meta}</small></Link>
+                : <div className="detail-related-row" key={String(index)}><strong>{relatedName || "Related profile"}</strong><small>{meta}</small></div>;
+            })}
+          </div>
+        </section>
+      )}
+
+      {entity === "tournament" && tournamentParticipants.length > 0 && (
+        <section className="detail-section content-card">
+          <h2>Participants</h2>
+          <div className="detail-related-list">
+            {tournamentParticipants.map((participant, index) => {
+              const team = record(participant.teams);
+              const athlete = record(participant.athletes);
+              const isTeam = participant.participant_type === "team";
+              const participantName = isTeam
+                ? localText(team.name, language) || localText(team.slug, language)
+                : localText(athlete.display_name, language) || localText(athlete.full_name, language);
+              const participantSlug = isTeam ? team.slug : athlete.slug;
+              const href = (isTeam ? "/teams/" : "/athletes/") + String(participantSlug ?? "");
+              const meta = [
+                readable(participant.entry_status, language),
+                readable(participant.group_name, language),
+                readable(participant.seed_number, language) ? "Seed " + readable(participant.seed_number, language) : "",
+                readable(participant.final_position, language) ? "Place " + readable(participant.final_position, language) : "",
+                readable(participant.points, language) ? "Points " + readable(participant.points, language) : "",
+              ].filter(Boolean).join(" · ");
+              return participantSlug
+                ? <Link className="detail-related-row" to={href} key={String(participantSlug)}><strong>{participantName || "Participant"}</strong><small>{meta}</small></Link>
+                : <div className="detail-related-row" key={String(index)}><strong>{participantName || "Participant"}</strong><small>{meta}</small></div>;
+            })}
+          </div>
+        </section>
+      )}
+
+      {entity === "match" && events.length > 0 && (
+        <section className="detail-section content-card">
+          <h2>Match timeline</h2>
+          <div className="match-timeline">
+            {events.map((event, index) => (
+              <div className="match-timeline-event" key={String(event.event_key ?? index)}>
+                <span className="timeline-time">{readable(event.display_clock, language) || readable(event.elapsed_seconds, language)}</span>
+                <span className="timeline-dot" />
+                <div><strong>{prettyLabel(String(event.event_type ?? "Event"))}</strong><small>{[readable(event.period_key, language), readable(event.outcome, language), readable(event.details, language)].filter(Boolean).join(" · ")}</small></div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {entity === "article" && citations.length > 0 && (
+        <section className="detail-section content-card">
+          <h2>Sources & references</h2>
+          <div className="detail-related-list">
+            {citations.map((citation, index) => {
+              const dataSource = record(citation.data_sources);
+              const referenceTitle = readable(citation.citation_title, language) || readable(dataSource.display_name, language) || "Reference";
+              const referenceUrl = String(citation.citation_url ?? dataSource.public_url ?? "");
+              const note = readable(citation.citation_note, language);
+              return <div className="detail-related-row" key={String(index)}>
+                <strong>{referenceTitle}</strong>
+                {note && <small>{note}</small>}
+                {referenceUrl && <a href={referenceUrl} target="_blank" rel="noreferrer" className="detail-inline-link"><ExternalLink size={12}/> Open reference</a>}
+              </div>;
+            })}
+          </div>
         </section>
       )}
 
