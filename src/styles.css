@@ -479,3 +479,39 @@ body{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rend
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Focused Motion and usability refinement */
+:root { --muted: #56647a; }
+:root[data-theme="dark"] { --muted: #b4c1d4; }
+body { font-size: 16px; }
+.route-transition { width: 100%; min-width: 0; }
+.match-card-motion { width: 100%; min-width: 0; }
+.match-card-motion > .match-card { display: block; width: 100%; color: inherit; text-decoration: none; }
+.match-card-motion > .match-card:hover { border-color: color-mix(in srgb, var(--blue) 42%, var(--line)); }
+.match-card-motion > .match-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.retry-button, .home-retry-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 14px; border: 1px solid var(--line);
+  border-radius: 11px; background: var(--surface); color: var(--blue);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.retry-button:hover, .home-retry-button:hover { border-color: var(--blue); background: var(--blue-soft); }
+.retry-button:focus-visible, .home-retry-button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.sport-coverage {
+  display: inline-flex; width: fit-content; max-width: 100%; margin-top: 4px;
+  padding: 3px 7px; border-radius: 999px; background: var(--surface-soft);
+  color: var(--muted); font-size: 11px; line-height: 1.4; font-weight: 650;
+}
+.sport-coverage.pending { background: #fff5df; color: #76500d; }
+:root[data-theme="dark"] .sport-coverage.pending { background: #3b301d; color: #f0ca82; }
+.search-error { margin: 14px 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--text); }
+.search-error p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .match-card-motion { min-width: 0; }
+  .retry-button, .home-retry-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-transition, .match-card-motion { transform: none !important; }
+}
