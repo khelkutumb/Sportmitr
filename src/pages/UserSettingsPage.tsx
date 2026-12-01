@@ -27,6 +27,8 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(Boolean(client));
   const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [preferredLanguage, setPreferredLanguage] = useState<"en" | "hi">(language);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
   const [sports, setSports] = useState<SportRow[]>([]);
@@ -58,7 +60,15 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
 
   const loadPrivateData = useCallback(async () => {
     if (!client || !session?.user.id) return;
-    if (mode === "favourites") {
+    if (mode === "account") {
+      const { data, error } = await client.from("user_profiles")
+        .select("display_name,preferred_language")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      setDisplayName(data?.display_name ?? String(session.user.user_metadata?.display_name ?? ""));
+      setPreferredLanguage(data?.preferred_language === "hi" ? "hi" : "en");
+    } else if (mode === "favourites") {
       const [sportRows, favouriteRows] = await Promise.all([
         client.from("sports").select("id,slug,name").eq("is_active", true).order("display_order"),
         client.from("user_favourites").select("id,entity_id").eq("user_id", session.user.id).eq("entity_type", "sport"),
@@ -96,6 +106,25 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
     });
     setSending(false);
     setMessage(error ? error.message : "Check your inbox for the secure Sportmitr sign-in link.");
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!client || !session) return;
+    setSaving(true);
+    setMessage("");
+    const { error } = await client.from("user_profiles").upsert({
+      user_id: session.user.id,
+      display_name: displayName.trim() || null,
+      preferred_language: preferredLanguage,
+    }, { onConflict: "user_id" });
+    setSaving(false);
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+    await i18n.changeLanguage(preferredLanguage);
+    setMessage("Your profile has been saved.");
   }
 
   async function toggleFavourite(sport: SportRow) {
@@ -173,10 +202,18 @@ export default function UserSettingsPage({ mode }: { mode: "account" | "favourit
       {message && <p className="admin-notice" role="status">{message}</p>}
 
       {mode === "account" && (
+        <>
+        <form className="content-card admin-form user-profile-form" onSubmit={saveProfile}>
+          <div className="section-heading"><div><span className="eyebrow">YOUR PROFILE</span><h2>Profile details</h2></div></div>
+          <label>Display name<input type="text" maxLength={60} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="How should we address you?"/></label>
+          <label>Preferred language<select value={preferredLanguage} onChange={(event) => setPreferredLanguage(event.target.value === "hi" ? "hi" : "en")}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+          <button className="admin-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
+        </form>
         <div className="user-settings-grid">
           <Link className="user-setting-link" to="/favourites"><Heart size={20}/><span><strong>Favourite sports</strong><small>Keep your interests close at hand.</small></span></Link>
           <Link className="user-setting-link" to="/notifications"><Bell size={20}/><span><strong>Notification preferences</strong><small>Choose the alerts that matter to you.</small></span></Link>
         </div>
+        </>
       )}
 
       {mode === "favourites" && (
