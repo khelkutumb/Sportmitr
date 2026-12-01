@@ -25,8 +25,15 @@ export default function AppShell({
           <nav className="footer-links" aria-label="Company and legal links">
             <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
+            <Link to="/help">Help</Link>
+            <Link to="/faq">FAQs</Link>
+            <Link to="/report">Report a problem</Link>
+            <Link to="/feedback">Feedback</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
+            <Link to="/cookies">Cookies</Link>
+            <Link to="/copyright">Copyright</Link>
+            <Link to="/accessibility">Accessibility</Link>
             <Link to="/disclaimer">Disclaimer</Link>
           </nav>
           <span>Built for every Indian sports fan.</span>
