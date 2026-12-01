@@ -23,7 +23,7 @@ import {
 
 const groups = [
   {
-    label: "EXPLORE",
+    label: "DISCOVER",
     links: [
       { to: "/", key: "nav.home", icon: Home, end: true },
       { to: "/sports", key: "nav.sports", icon: Dribbble },
@@ -35,7 +35,7 @@ const groups = [
     ],
   },
   {
-    label: "MATCH CENTRE",
+    label: "MATCHES",
     links: [
       { to: "/live", key: "nav.live", icon: Activity },
       { to: "/upcoming", key: "nav.upcoming", icon: CalendarDays },
@@ -44,7 +44,7 @@ const groups = [
     ],
   },
   {
-    label: "STATS & RECORDS",
+    label: "STATS",
     links: [
       { to: "/rankings", key: "nav.rankings", icon: BarChart3 },
       { to: "/records", key: "nav.records", icon: Award },
@@ -53,7 +53,7 @@ const groups = [
     ],
   },
   {
-    label: "YOUR SPORTMITR",
+    label: "YOUR SPACE",
     links: [
       { to: "/favourites", key: "nav.favourites", icon: Heart },
       { to: "/notifications", key: "nav.notifications", icon: Bell },
