@@ -27,7 +27,7 @@ function textValue(value: unknown, language: string): string {
   if (typeof value === "string" || typeof value === "number") return String(value);
   if (value && typeof value === "object") {
     const record = value as Record<string, unknown>;
-    for (const candidate of [record[language], record.en, record.title, record.summary, record.display, record.value]) {
+    for (const candidate of [record[language], record.en, record.title, record.summary, record.display, record.value, record.name, record.city, record.ground]) {
       if (typeof candidate === "string" || typeof candidate === "number") return String(candidate);
     }
   }
@@ -132,11 +132,11 @@ export default function DataDirectoryPage({ pageKey }: { pageKey: PageKey }) {
   }, [pageKey]);
 
   const config = configs[pageKey];
-  const route = config?.route ?? (pageKey === "calendar" ? "/matches/" : "/" + pageKey + "/");
-  const cardsAreLinked = Boolean(config || isCalendar);
   const isCalendar = pageKey === "calendar";
   const isRanking = pageKey === "rankings";
   const isStory = pageKey === "articles" || pageKey === "news";
+  const route = config?.route ?? (isCalendar ? "/matches/" : "/" + pageKey + "/");
+  const cardsAreLinked = Boolean(config || isCalendar);
 
   return (
     <div className="standard-page">
