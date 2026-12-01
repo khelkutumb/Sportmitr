@@ -35,7 +35,7 @@ export default function AdminReviewQueue() {
       client.from("athletes").select("id,full_name,slug,discipline").eq("verification_status", "pending").limit(30),
       client.from("teams").select("id,name,slug,short_name").eq("verification_status", "pending").limit(30),
       client.from("competitions").select("id,name,slug,competition_format").eq("verification_status", "pending").limit(30),
-      client.from("matches").select("id,slug,status,scheduled_at").eq("verification_status", "pending").limit(30),
+      client.from("matches").select("id,slug,status,scheduled_at,score_summary,sport_data,match_participants(participant_order,teams(name,short_name))").eq("verification_status", "pending").order("scheduled_at", { ascending: true }).limit(100),
       client.from("records").select("id,title,record_scope,achieved_on,value").eq("verification_status", "pending").limit(30),
       client.from("rankings").select("id,ranking_title,ranking_date,rank_number").eq("verification_status", "pending").limit(30),
       client.from("team_memberships").select("id,membership_role,athletes(full_name),teams(name)").eq("verification_status", "pending").limit(30),
@@ -54,7 +54,14 @@ export default function AdminReviewQueue() {
       ...(athletes.data ?? []).map((row) => ({ id: row.id, table: "athletes" as const, kind: "Athlete" as const, title: row.full_name, detail: [row.slug, row.discipline].filter(Boolean).join(" · ") })),
       ...(teams.data ?? []).map((row) => ({ id: row.id, table: "teams" as const, kind: "Team" as const, title: localized(row.name) || row.short_name || row.slug, detail: row.slug })),
       ...(competitions.data ?? []).map((row) => ({ id: row.id, table: "competitions" as const, kind: "Competition" as const, title: localized(row.name) || row.slug, detail: [row.slug, row.competition_format].filter(Boolean).join(" · ") })),
-      ...(matches.data ?? []).map((row) => ({ id: row.id, table: "matches" as const, kind: "Match" as const, title: row.slug, detail: [row.status, row.scheduled_at].filter(Boolean).join(" · ") })),
+      ...(matches.data ?? []).map((row) => {
+        const participants = [...(row.match_participants ?? [])].sort((a, b) => a.participant_order - b.participant_order);
+        const names = participants.map((participant) => localized(participant.teams?.name) || participant.teams?.short_name || "Team").join(" vs ");
+        const score = row.score_summary && typeof row.score_summary === "object" && typeof row.score_summary.display === "string" ? row.score_summary.display : "";
+        const sourceFile = row.sport_data && typeof row.sport_data === "object" && typeof row.sport_data.source_dataset === "string" ? row.sport_data.source_dataset : "";
+        const matchDate = row.scheduled_at?.slice(0, 10) ?? "";
+        return { id: row.id, table: "matches" as const, kind: "Match" as const, title: names || row.slug, detail: [row.status, matchDate, score, sourceFile].filter(Boolean).join(" · ") };
+      }),
       ...(records.data ?? []).map((row) => ({ id: row.id, table: "records" as const, kind: "Record" as const, title: localized(row.title) || row.id, detail: [row.record_scope, row.achieved_on, localized(row.value)].filter(Boolean).join(" · ") })),
       ...(rankings.data ?? []).map((row) => ({ id: row.id, table: "rankings" as const, kind: "Ranking" as const, title: localized(row.ranking_title) || "Ranking entry", detail: ["Rank " + row.rank_number, row.ranking_date].join(" · ") })),
       ...(memberships.data ?? []).map((row) => ({ id: row.id, table: "team_memberships" as const, kind: "Team membership" as const, title: relatedName(row.athletes) || "Athlete roster entry", detail: [relatedName(row.teams), row.membership_role].filter(Boolean).join(" · ") })),
@@ -114,7 +121,7 @@ export default function AdminReviewQueue() {
     <section className="content-card admin-section admin-review-queue">
       <div className="admin-section-title">
         <div><span className="eyebrow">QUALITY CONTROL</span><h2>Verification queue</h2></div>
-        <span><ClipboardCheck size={13}/>{items.length} pending</span>
+        <span><ClipboardCheck size={13}/>{items.length} shown</span>
       </div>
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       {loading ? <p className="search-hint">Loading pending records…</p>
