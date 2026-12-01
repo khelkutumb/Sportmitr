@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
-import {Activity,ArrowRight,Bell,CalendarDays,ChevronRight,Clock3,Flame,Heart,Newspaper,Radio,RefreshCw,Search,Sparkles,Trophy,Zap} from "lucide-react";
+import {Activity,ArrowRight,Bell,CalendarDays,ChevronRight,Clock3,Flame,Heart,Newspaper,Radio,RefreshCw,Search,Sparkles,Trophy} from "lucide-react";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {supabase} from "../lib/supabase";
