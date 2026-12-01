@@ -58,6 +58,12 @@ export default function AdminReviewQueue() {
     setBusyId(item.id);
     setNotice("");
     try {
+      // Ask Supabase Auth for the validated user ID; never trust a client-editable profile field for audit attribution.
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError) throw authError;
+      const actorId = authData.user?.id;
+      if (!actorId) throw new Error("Your session has expired. Sign in again.");
+
       const verificationStatus = approve ? "verified" : "rejected";
       let error: { message: string } | null = null;
 
