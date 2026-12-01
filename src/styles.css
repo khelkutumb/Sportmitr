@@ -380,7 +380,7 @@ body{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rend
 .icon-button{min-width:42px;min-height:42px;border-radius:11px}
 .page-content{width:min(var(--content-width),100%);padding:32px clamp(22px,3vw,42px) 46px}
 .page-intro{padding:8px 0 26px}
-.page-intro> .eyebrow,.home-kicker{display:none}
+.page-intro> .eyebrow{display:none}
 .page-intro h1{margin-top:0;font-size:clamp(30px,3vw,40px);line-height:1.12;letter-spacing:-1.1px}
 .page-intro p{max-width:68ch;font-size:14px;line-height:1.75}
 .content-card,.match-card,.match-tile,.upcoming-list,.home-stories,.entity-card,.sport-v2-card,.sport-card{
