@@ -160,7 +160,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .footer-links{display:flex;gap:10px 15px;flex-wrap:wrap}
 .footer-links a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 button:not(.icon-button),input,select,textarea{accent-color:var(--blue)}
-input,select,textarea{min-height:44px;border-radius:11px}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{min-height:44px;border-radius:11px}
 .admin-primary-button,.admin-secondary-button{
   min-height:44px;padding:11px 17px;border-radius:12px;font-size:13px;font-weight:750;
   transition:transform .18s,box-shadow .18s,background .18s,border-color .18s;
@@ -254,3 +254,26 @@ button:disabled{cursor:not-allowed;opacity:.58}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Final control and mobile-navigation corrections */
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{min-height:44px;border-radius:11px}
+input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;flex:0 0 20px;border-radius:4px}
+.topbar-search{cursor:pointer;text-align:left;appearance:none;-webkit-appearance:none}
+.topbar-search:hover{background:var(--surface);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.mobile-menu{max-height:min(72vh,620px);overflow-y:auto;overscroll-behavior:contain;z-index:30;width:min(310px,calc(100vw - 24px));left:12px}
+.mobile-menu a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:9px;color:var(--text);font-size:13px;font-weight:600;text-decoration:none}
+.mobile-menu a:hover{background:var(--surface-soft);color:var(--blue)}
+.mobile-menu a.active{background:var(--blue-soft);color:var(--blue)}
+.entity-card-copy strong{font-size:14px}
+.entity-card-copy small{font-size:12px}
+.detail-section h2{font-size:18px}
+.detail-description{font-size:14px;line-height:1.8}
+.detail-participant strong{font-size:14px}
+.detail-participant small{font-size:12px}
+.detail-score{font-size:15px}
+.admin-form label{font-size:12px}
+.admin-form input,.admin-form select,.admin-form textarea{font-size:14px;border-radius:11px}
+.admin-notice{font-size:12px;line-height:1.65;padding:12px 14px;border-radius:11px}
+.admin-security-note{font-size:11px;line-height:1.6}
+@media(max-width:760px){.mobile-menu{top:calc(100% + 6px)}}
