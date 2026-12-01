@@ -34,3 +34,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,[role=button]:focus-vis
 .match-card-footer{justify-content:flex-start;padding-top:11px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
 .match-card-footer span{display:inline-flex;align-items:center;gap:5px}
 @media(max-width:560px){.match-card{padding:14px}.match-card-body{align-items:flex-start;flex-direction:column;gap:10px}.match-summary{max-width:100%;text-align:left}.match-card-footer{display:grid;gap:7px}}
+
+
+/* Database-backed directories */
+.entity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.entity-card{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:15px;background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}
+a.entity-card{transition:border-color .15s,transform .15s}
+a.entity-card:hover{border-color:#9bb7f2;transform:translateY(-1px)}
+.entity-card-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;color:var(--blue);background:var(--blue-soft);border-radius:10px}
+.entity-card-copy{display:grid;gap:5px;min-width:0}
+.entity-card-copy strong{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.entity-card-copy small{font-size:10px;line-height:1.55;color:var(--muted)}
+.entity-card-copy em{font-size:9px;font-style:normal;font-weight:800;color:var(--blue);margin-top:3px}
+.directory-provenance{display:flex;align-items:center;gap:6px;margin-top:15px;color:var(--muted);font-size:9px}
+@media(max-width:620px){.entity-grid{grid-template-columns:1fr}.entity-card{padding:13px}}
