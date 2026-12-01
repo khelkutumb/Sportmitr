@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CalendarClock, MapPin, Radio, Trophy } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { supabase } from "../lib/supabase";
@@ -66,7 +67,8 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [error, setError] = useState(false);
-  const language = document.documentElement.lang === "hi" ? "hi" : "en";
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage?.startsWith("hi") ? "hi" : "en";
 
   useEffect(() => {
     if (!supabase) {
