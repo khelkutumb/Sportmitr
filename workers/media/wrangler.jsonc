@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sportmitr-media",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    "SUPABASE_URL": "https://gfwhqbvyiorqcglzufyl.supabase.co",
+    "R2_ACCOUNT_ID": "dd7c1f554d4d8e0949494467d1ce1a78",
+    "R2_BUCKET": "sportmitr-media",
+    "APP_ORIGINS": "http://localhost:5173,http://localhost:3000,https://sportmitr.pages.dev"
+  },
+  "r2_buckets": [
+    { "binding": "R2_MEDIA", "bucket_name": "sportmitr-media" }
+  ]
+}
