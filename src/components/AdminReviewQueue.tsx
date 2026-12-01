@@ -81,7 +81,7 @@ export default function AdminReviewQueue({ actorId }: { actorId: string }) {
         action: approve ? "verify" : "reject",
         entity_type: item.table,
         entity_id: item.id,
-        after_data: { verification_status: verificationStatus, is_public: item.table === "matches" ? approve : undefined },
+        after_data: item.table === "matches" ? { verification_status: verificationStatus, is_public: approve } : { verification_status: verificationStatus },
       });
       if (audit.error) throw new Error("The status changed, but the audit entry could not be saved: " + audit.error.message);
 
