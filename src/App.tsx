@@ -7,15 +7,16 @@ import EntityDetailPage from "./pages/EntityDetailPage";
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import SearchPage from "./pages/SearchPage";
+import UserSettingsPage from "./pages/UserSettingsPage";
 export default function App(){
  const [dark,setDark]=useState(()=>window.localStorage.getItem("sportmitr-theme")==="dark");
  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";window.localStorage.setItem("sportmitr-theme",dark?"dark":"light");},[dark]);
  return <AppShell dark={dark} onToggleTheme={()=>setDark(value=>!value)}><Routes>
- <Route path="/" element={<HomePage/>}/><Route path="/search" element={<SearchPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="/admin/login" element={<AdminPage/>}/>
+ <Route path="/" element={<HomePage/>}/><Route path="/search" element={<SearchPage/>}/><Route path="/account" element={<UserSettingsPage mode="account"/>}/><Route path="/favourites" element={<UserSettingsPage mode="favourites"/>}/><Route path="/notifications" element={<UserSettingsPage mode="notifications"/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="/admin/login" element={<AdminPage/>}/>
  <Route path="/sports" element={<DirectoryPage pageKey="sports"/>}/><Route path="/live" element={<DirectoryPage pageKey="live"/>}/><Route path="/upcoming" element={<DirectoryPage pageKey="upcoming"/>}/><Route path="/results" element={<DirectoryPage pageKey="results"/>}/>
  <Route path="/tournaments" element={<DirectoryPage pageKey="tournaments"/>}/><Route path="/athletes" element={<DirectoryPage pageKey="athletes"/>}/><Route path="/teams" element={<DirectoryPage pageKey="teams"/>}/><Route path="/records" element={<DirectoryPage pageKey="records"/>}/><Route path="/rankings" element={<DirectoryPage pageKey="rankings"/>}/>
  <Route path="/news" element={<DirectoryPage pageKey="news"/>}/><Route path="/articles" element={<DirectoryPage pageKey="articles"/>}/><Route path="/calendar" element={<DirectoryPage pageKey="calendar"/>}/><Route path="/achievements" element={<DirectoryPage pageKey="achievements"/>}/><Route path="/compare" element={<DirectoryPage pageKey="compare"/>}/>
- <Route path="/favourites" element={<DirectoryPage pageKey="favourites"/>}/><Route path="/notifications" element={<DirectoryPage pageKey="notifications"/>}/><Route path="/about" element={<DirectoryPage pageKey="about"/>}/><Route path="/contact" element={<DirectoryPage pageKey="contact"/>}/><Route path="/privacy" element={<DirectoryPage pageKey="privacy"/>}/><Route path="/terms" element={<DirectoryPage pageKey="terms"/>}/><Route path="/disclaimer" element={<DirectoryPage pageKey="disclaimer"/>}/>
+ <Route path="/about" element={<DirectoryPage pageKey="about"/>}/><Route path="/contact" element={<DirectoryPage pageKey="contact"/>}/><Route path="/privacy" element={<DirectoryPage pageKey="privacy"/>}/><Route path="/terms" element={<DirectoryPage pageKey="terms"/>}/><Route path="/disclaimer" element={<DirectoryPage pageKey="disclaimer"/>}/>
  <Route path="/sports/:slug" element={<EntityDetailPage entity="sport"/>}/><Route path="/athletes/:slug" element={<EntityDetailPage entity="athlete"/>}/><Route path="/teams/:slug" element={<EntityDetailPage entity="team"/>}/><Route path="/tournaments/:slug" element={<EntityDetailPage entity="tournament"/>}/><Route path="/matches/:slug" element={<EntityDetailPage entity="match"/>}/><Route path="/articles/:slug" element={<EntityDetailPage entity="article"/>}/>
  <Route path="*" element={<NotFoundPage/>}/>
  </Routes></AppShell>;
