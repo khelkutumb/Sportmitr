@@ -1,0 +1,35 @@
+-- Cover every foreign key flagged by Supabase's performance advisor.
+-- These indexes improve joins and parent-row update/delete checks as the data grows.
+create index if not exists idx_admin_audit_log_actor_id on public.admin_audit_log (actor_id);
+create index if not exists idx_article_sources_source_id on public.article_sources (source_id);
+create index if not exists idx_articles_created_by on public.articles (created_by);
+create index if not exists idx_articles_related_athlete_id on public.articles (related_athlete_id);
+create index if not exists idx_articles_related_competition_id on public.articles (related_competition_id);
+create index if not exists idx_articles_related_team_id on public.articles (related_team_id);
+create index if not exists idx_articles_sport_id on public.articles (sport_id);
+create index if not exists idx_articles_updated_by on public.articles (updated_by);
+create index if not exists idx_athletes_source_id on public.athletes (source_id);
+create index if not exists idx_competition_participants_season_id on public.competition_participants (season_id);
+create index if not exists idx_competition_participants_source_id on public.competition_participants (source_id);
+create index if not exists idx_competitions_source_id on public.competitions (source_id);
+create index if not exists idx_match_events_athlete_id on public.match_events (athlete_id);
+create index if not exists idx_match_events_secondary_athlete_id on public.match_events (secondary_athlete_id);
+create index if not exists idx_match_events_source_id on public.match_events (source_id);
+create index if not exists idx_match_events_team_id on public.match_events (team_id);
+create index if not exists idx_match_participants_athlete_id on public.match_participants (athlete_id);
+create index if not exists idx_match_participants_team_id on public.match_participants (team_id);
+create index if not exists idx_match_statistics_participant_id on public.match_statistics (participant_id);
+create index if not exists idx_match_statistics_source_id on public.match_statistics (source_id);
+create index if not exists idx_matches_competition_id on public.matches (competition_id);
+create index if not exists idx_matches_season_id on public.matches (season_id);
+create index if not exists idx_matches_source_id on public.matches (source_id);
+create index if not exists idx_rankings_athlete_id on public.rankings (athlete_id);
+create index if not exists idx_rankings_source_id on public.rankings (source_id);
+create index if not exists idx_rankings_team_id on public.rankings (team_id);
+create index if not exists idx_records_athlete_id on public.records (athlete_id);
+create index if not exists idx_records_competition_id on public.records (competition_id);
+create index if not exists idx_records_source_id on public.records (source_id);
+create index if not exists idx_records_team_id on public.records (team_id);
+create index if not exists idx_records_verified_by on public.records (verified_by);
+create index if not exists idx_team_memberships_source_id on public.team_memberships (source_id);
+create index if not exists idx_teams_source_id on public.teams (source_id);
