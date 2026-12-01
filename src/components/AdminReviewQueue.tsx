@@ -14,6 +14,13 @@ function localized(value: unknown): string {
   return typeof item.en === "string" ? item.en : typeof item.hi === "string" ? item.hi : "";
 }
 
+function relatedName(value: unknown): string {
+  const relation = Array.isArray(value) ? value[0] : value;
+  if (!relation || typeof relation !== "object") return "";
+  const item = relation as Record<string, unknown>;
+  return localized(item.name) || (typeof item.full_name === "string" ? item.full_name : "");
+}
+
 export default function AdminReviewQueue() {
   const client = supabase;
   const [items, setItems] = useState<ReviewItem[]>([]);
@@ -28,22 +35,42 @@ export default function AdminReviewQueue() {
       client.from("athletes").select("id,full_name,slug,discipline").eq("verification_status", "pending").limit(30),
       client.from("teams").select("id,name,slug,short_name").eq("verification_status", "pending").limit(30),
       client.from("competitions").select("id,name,slug,competition_format").eq("verification_status", "pending").limit(30),
-      client.from("matches").select("id,slug,status,scheduled_at").eq("verification_status", "pending").limit(30),
+      client.from("matches").select("id,slug,status,scheduled_at,score_summary,sport_data,match_participants(participant_order,teams(name,short_name))").eq("verification_status", "pending").order("scheduled_at", { ascending: true }).limit(100),
       client.from("records").select("id,title,record_scope,achieved_on,value").eq("verification_status", "pending").limit(30),
       client.from("rankings").select("id,ranking_title,ranking_date,rank_number").eq("verification_status", "pending").limit(30),
       client.from("team_memberships").select("id,membership_role,athletes(full_name),teams(name)").eq("verification_status", "pending").limit(30),
       client.from("competition_participants").select("id,group_name,seed_number,participant_type,teams(name),athletes(full_name),competitions(name)").eq("verification_status", "pending").limit(30),
     ]);
 
+    const queryErrors = [athletes, teams, competitions, matches, records, rankings, memberships, entries].filter((result) => result.error);
+    if (queryErrors.length) {
+      setItems([]);
+      setLoading(false);
+      setNotice("Some review records could not be loaded. Check admin access and database relationships, then refresh.");
+      return;
+    }
+
     const next: ReviewItem[] = [
       ...(athletes.data ?? []).map((row) => ({ id: row.id, table: "athletes" as const, kind: "Athlete" as const, title: row.full_name, detail: [row.slug, row.discipline].filter(Boolean).join(" · ") })),
       ...(teams.data ?? []).map((row) => ({ id: row.id, table: "teams" as const, kind: "Team" as const, title: localized(row.name) || row.short_name || row.slug, detail: row.slug })),
       ...(competitions.data ?? []).map((row) => ({ id: row.id, table: "competitions" as const, kind: "Competition" as const, title: localized(row.name) || row.slug, detail: [row.slug, row.competition_format].filter(Boolean).join(" · ") })),
-      ...(matches.data ?? []).map((row) => ({ id: row.id, table: "matches" as const, kind: "Match" as const, title: row.slug, detail: [row.status, row.scheduled_at].filter(Boolean).join(" · ") })),
+      ...(matches.data ?? []).map((row) => {
+        const participants = [...(row.match_participants ?? [])].sort((a, b) => a.participant_order - b.participant_order);
+        const names = participants.map((participant) => {
+          const team = Array.isArray(participant.teams) ? participant.teams[0] : participant.teams;
+          return localized(team?.name) || team?.short_name || "Team";
+        }).join(" vs ");
+        const score = row.score_summary && typeof row.score_summary === "object" && typeof row.score_summary.display === "string" ? row.score_summary.display : "";
+        const sourceFile = row.sport_data && typeof row.sport_data === "object" && typeof row.sport_data.source_dataset === "string" ? row.sport_data.source_dataset : "";
+        const matchDate = row.scheduled_at?.slice(0, 10) ?? "";
+        const statusUnverified = row.sport_data && typeof row.sport_data === "object" && row.sport_data.source_status_unverified === true;
+        const statusLabel = statusUnverified ? "No full-time result · status unverified" : row.status;
+        return { id: row.id, table: "matches" as const, kind: "Match" as const, title: names || row.slug, detail: [statusLabel, matchDate, score, sourceFile].filter(Boolean).join(" · ") };
+      }),
       ...(records.data ?? []).map((row) => ({ id: row.id, table: "records" as const, kind: "Record" as const, title: localized(row.title) || row.id, detail: [row.record_scope, row.achieved_on, localized(row.value)].filter(Boolean).join(" · ") })),
       ...(rankings.data ?? []).map((row) => ({ id: row.id, table: "rankings" as const, kind: "Ranking" as const, title: localized(row.ranking_title) || "Ranking entry", detail: ["Rank " + row.rank_number, row.ranking_date].join(" · ") })),
-      ...(memberships.data ?? []).map((row) => ({ id: row.id, table: "team_memberships" as const, kind: "Team membership" as const, title: localized(row.athletes) || "Athlete roster entry", detail: [localized(row.teams), row.membership_role].filter(Boolean).join(" · ") })),
-      ...(entries.data ?? []).map((row) => ({ id: row.id, table: "competition_participants" as const, kind: "Competition entry" as const, title: localized(row.teams) || localized(row.athletes) || "Competition entrant", detail: [localized(row.competitions), row.participant_type, row.group_name, row.seed_number ? "Seed " + row.seed_number : ""].filter(Boolean).join(" · ") })),
+      ...(memberships.data ?? []).map((row) => ({ id: row.id, table: "team_memberships" as const, kind: "Team membership" as const, title: relatedName(row.athletes) || "Athlete roster entry", detail: [relatedName(row.teams), row.membership_role].filter(Boolean).join(" · ") })),
+      ...(entries.data ?? []).map((row) => ({ id: row.id, table: "competition_participants" as const, kind: "Competition entry" as const, title: relatedName(row.teams) || relatedName(row.athletes) || "Competition entrant", detail: [relatedName(row.competitions), row.participant_type, row.group_name, row.seed_number ? "Seed " + row.seed_number : ""].filter(Boolean).join(" · ") })),
     ];
     setItems(next);
     setLoading(false);
@@ -99,7 +126,7 @@ export default function AdminReviewQueue() {
     <section className="content-card admin-section admin-review-queue">
       <div className="admin-section-title">
         <div><span className="eyebrow">QUALITY CONTROL</span><h2>Verification queue</h2></div>
-        <span><ClipboardCheck size={13}/>{items.length} pending</span>
+        <span><ClipboardCheck size={13}/>{items.length} shown</span>
       </div>
       {notice && <p className="admin-notice" role="status">{notice}</p>}
       {loading ? <p className="search-hint">Loading pending records…</p>

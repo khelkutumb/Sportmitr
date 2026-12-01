@@ -9,7 +9,7 @@ import { supabase } from "../lib/supabase";
 type SearchItem = {
   label: string;
   href: string;
-  type: "Sport" | "Athlete" | "Team" | "Tournament" | "Article" | "Section";
+  type: "Sport" | "Athlete" | "Team" | "Tournament" | "Match" | "Article" | "Section";
 };
 
 const sections: SearchItem[] = Object.entries(pageDetails).map(([key, value]) => ({
@@ -22,6 +22,7 @@ type AthleteRow = { slug: string; full_name: string };
 type TeamRow = { slug: string; short_name: string | null; name: Record<string, string> };
 type CompetitionRow = { slug: string; name: Record<string, string> };
 type ArticleRow = { slug: string; title: string };
+type MatchRow = { slug: string; round_name: string | null };
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
@@ -56,7 +57,10 @@ export default function SearchPage() {
           .ilike("name->>en", pattern).limit(5),
         client.from("articles").select("slug,title")
           .eq("status", "published").ilike("title", pattern).limit(5),
-      ]).then(([athletes, teams, competitions, articles]) => {
+        client.from("matches").select("slug,round_name")
+          .eq("is_public", true).eq("verification_status", "verified")
+          .or("slug.ilike." + pattern + ",round_name.ilike." + pattern).limit(5),
+      ]).then(([athletes, teams, competitions, articles, matches]) => {
         if (!active) return;
         const found: SearchItem[] = [];
         for (const row of (athletes.data ?? []) as AthleteRow[]) {
@@ -70,6 +74,9 @@ export default function SearchPage() {
         }
         for (const row of (articles.data ?? []) as ArticleRow[]) {
           found.push({ label: row.title, href: "/articles/" + row.slug, type: "Article" });
+        }
+        for (const row of (matches.data ?? []) as MatchRow[]) {
+          found.push({ label: row.round_name || row.slug.replaceAll("-", " "), href: "/matches/" + row.slug, type: "Match" });
         }
         setDatabaseResults(found);
       }).catch(() => {
@@ -106,7 +113,7 @@ export default function SearchPage() {
       <div className="page-intro">
         <span className="eyebrow">DISCOVER</span>
         <h1>{t("search.title")}</h1>
-        <p>Search verified sports, athletes, teams, tournaments and published stories.</p>
+        <p>Search verified sports, athletes, teams, tournaments, matches and published stories.</p>
       </div>
       <label className="search-input-wrap">
         <Search size={21} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { CalendarClock, MapPin, Radio, Trophy } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 import { supabase } from "../lib/supabase";
@@ -25,6 +26,7 @@ type MatchRow = {
   score_summary: Record<string, unknown> | string | null;
   sports: { slug: string; name: LocalizedName } | null;
   match_participants: Participant[];
+  sport_data: Record<string, unknown> | null;
 };
 
 const titleByMode: Record<MatchListMode, string> = {
@@ -34,7 +36,7 @@ const titleByMode: Record<MatchListMode, string> = {
 };
 const descriptionByMode: Record<MatchListMode, string> = {
   live: "Live match centres from verified sources.",
-  upcoming: "Fixtures with confirmed start times and competition details.",
+  upcoming: "Fixtures with verified dates and source-reported kickoff details.",
   results: "Completed matches and their verified results.",
 };
 
@@ -83,14 +85,16 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
       setError(false);
       let request = client
         .from("matches")
-        .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
+        .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sport_data,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
         .eq("is_public", true)
         .eq("verification_status", "verified");
 
       if (mode === "live") {
         request = request.eq("status", "live");
       } else if (mode === "upcoming") {
-        request = request.in("status", ["scheduled", "delayed"]).gte("scheduled_at", new Date().toISOString()).order("scheduled_at", { ascending: true });
+        const now = new Date();
+        const startOfTodayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+        request = request.in("status", ["scheduled", "delayed"]).gte("scheduled_at", startOfTodayUtc).order("scheduled_at", { ascending: true });
       } else {
         request = request.eq("status", "completed").order("completed_at", { ascending: false });
       }
@@ -125,7 +129,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
         <div className="content-card"><EmptyState title="Could not load matches" body="The match service is temporarily unavailable. Please try again later."/></div>
       ) : matches.length === 0 ? (
         <div className="content-card">
-          <EmptyState body="No verified matches are available in this section yet. Sportmitr will show fixtures and results after a licensed or official data source is connected."/>
+          <EmptyState body="No verified matches are available in this section yet. Imported records appear here after their source details and results have been reviewed and approved."/>
         </div>
       ) : (
         <div className="match-list">
@@ -135,12 +139,14 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
             const venueLabel = venue == null ? "" : String(venue);
             const resultLabel = match.result?.summary == null ? "" : String(match.result.summary);
             const score = displayValue(match.score_summary);
-            const dateValue = mode === "results" ? match.completed_at ?? match.scheduled_at : match.scheduled_at;
+            const sourceLocalTime = typeof match.sport_data?.source_local_time === "string" ? match.sport_data.source_local_time : "";
+            const sourceLocalDate = typeof match.sport_data?.source_local_date === "string" ? match.sport_data.source_local_date : "";
+            const dateValue = sourceLocalDate ? `${sourceLocalDate}T12:00:00Z` : (mode === "results" ? match.completed_at ?? match.scheduled_at : match.scheduled_at);
             const dateLabel = dateValue
-              ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))
+              ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(dateValue))
               : "Time to be confirmed";
             return (
-              <article className="match-card" key={match.id}>
+              <Link className="match-card match-card-link" key={match.id} to={"/matches/" + match.slug} aria-label={"Open match centre: " + participants.map((participant) => participantName(participant, language)).join(" versus ")}>
                 <div className="match-card-top">
                   <span className="match-sport">{localized(match.sports?.name ?? null, language)}</span>
                   <span className={"match-status status-" + match.status}><Radio size={12}/>{match.status.replaceAll("_", " ")}</span>
@@ -157,11 +163,11 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
                   {score && <div className="match-summary">{score}</div>}
                 </div>
                 <div className="match-card-footer">
-                  <span><CalendarClock size={13}/>{dateLabel}</span>
+                  <span><CalendarClock size={13}/>{dateLabel}{sourceLocalTime ? ` · ${sourceLocalTime} (source time)` : ""}</span>
                   {venueLabel && <span><MapPin size={13}/>{venueLabel}</span>}
                   {resultLabel && <span><Trophy size={13}/>{resultLabel}</span>}
                 </div>
-              </article>
+              </Link>
             );
           })}
         </div>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { supabase } from "../lib/supabase";
 
 type PageContent = { title: string; intro: string; sections: { heading: string; body: string }[] };
 const pages: Record<string, PageContent> = {
@@ -66,11 +67,33 @@ export default function InformationPage() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [sending, setSending] = useState(false);
+  const [submissionNotice, setSubmissionNotice] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const body = [`Name: ${name}`, `Reply email: ${email}`, "", message].join("\\n");
-    const mailSubject = encodeURIComponent(`Sportmitr - ${subject || page.title}`);
-    window.location.href = `mailto:?subject=${mailSubject}&body=${encodeURIComponent(body)}`;
+    if (!supabase || sending) return;
+    setSending(true);
+    setSubmissionNotice("");
+    const { error } = await supabase.from("support_requests").insert({
+      category: key,
+      sender_name: name.trim(),
+      reply_email: email.trim(),
+      subject: subject.trim(),
+      message: message.trim(),
+      page_path: pathname,
+    });
+    setSending(false);
+    if (error) {
+      setSubmissionNotice(error.message.includes("Too many support requests")
+        ? "Too many requests from this email. Please try again later."
+        : "Your message could not be submitted. Please try again later.");
+      return;
+    }
+    setName("");
+    setEmail("");
+    setSubject("");
+    setMessage("");
+    setSubmissionNotice("Your message has been submitted. Thank you for contacting Sportmitr.");
   }
   const hasForm = ["contact", "report", "feedback"].includes(key);
   return <div className="standard-page">
@@ -86,8 +109,10 @@ export default function InformationPage() {
         <label>Reply email<input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Subject<input required maxLength={120} value={subject} onChange={e => setSubject(e.target.value)} /></label>
         <label>Details<textarea required minLength={10} maxLength={5000} rows={6} value={message} onChange={e => setMessage(e.target.value)} /></label>
-        <button className="admin-primary-button" type="submit">Prepare email</button>
-        <p className="search-note">This opens your email app; the message is not submitted to a Sportmitr ticket system yet.</p>
+        <button className="admin-primary-button" type="submit" disabled={!supabase || sending}>{sending ? "Submitting…" : "Submit message"}</button>
+        {!supabase && <p className="search-note">Support submission is unavailable because the backend is not configured.</p>}
+        {submissionNotice && <p className="admin-notice" role="status">{submissionNotice}</p>}
+        <p className="search-note">Do not include passwords, one-time codes or private credentials. Requests are limited to three submissions per email address per hour.</p>
       </form>}
       <p className="search-note">This information is part of the current development release and may be updated as features and legal processes are completed.</p>
       <Link className="text-link" to="/help">Visit the Help Centre →</Link>
