@@ -277,3 +277,13 @@ input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;f
 .admin-notice{font-size:12px;line-height:1.65;padding:12px 14px;border-radius:11px}
 .admin-security-note{font-size:11px;line-height:1.6}
 @media(max-width:760px){.mobile-menu{top:calc(100% + 6px)}}
+
+
+/* Sidebar information architecture */
+.sidebar-nav{display:grid;gap:19px}
+.sidebar-group{display:grid;gap:7px;min-width:0}
+.sidebar-group-title{margin:0;padding:0 12px;color:#8093b2;font-size:9px;line-height:1.4;font-weight:850;letter-spacing:1.25px}
+.sidebar-group-links{display:grid;gap:3px}
+.sidebar-group .nav-link{min-height:41px}
+.sidebar-group .nav-link.active{background:linear-gradient(100deg,#294b83,#244477);box-shadow:inset 3px 0 #8eb0ff,0 5px 16px rgba(0,0,0,.08)}
+@media(max-width:760px){.sidebar-nav{gap:15px}}
