@@ -3,7 +3,7 @@
 
 create table if not exists public.support_requests (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id) on delete set null,
+  user_id uuid references auth.users(id) on delete set null default auth.uid(),
   category text not null check (category in ('contact','report','feedback')),
   sender_name text not null check (char_length(btrim(sender_name)) between 1 and 80),
   reply_email text not null check (char_length(btrim(reply_email)) between 3 and 254),
