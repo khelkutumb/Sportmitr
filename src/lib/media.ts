@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-export type MediaCategory = "articles" | "athletes" | "teams" | "competitions";
+export type MediaCategory = "articles" | "athletes" | "teams" | "competitions" | "avatars";
 
 type UploadUrlResponse = {
   uploadUrl: string;
@@ -29,10 +29,10 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 /**
- * Upload Sportmitr-owned editorial or team media directly from the browser to
- * private R2 with a short-lived presigned URL, then ask the Worker to verify it.
- * Externally sourced athlete/player images must remain at their permitted source
- * URLs and must never be copied into R2.
+ * Upload Sportmitr-owned media directly from the browser to R2 with a short-lived
+ * presigned URL, then ask the Worker to verify it. Personal avatars are scoped to
+ * the signed-in user. Externally sourced athlete/player images stay at their
+ * permitted source URLs and must never be copied into R2.
  */
 export async function uploadSportmitrImage(
   file: File,

@@ -18,10 +18,11 @@ Status reflects the repository and connected services inspected on 2 December 20
 - [x] Add persistent contact, problem-report and feedback submissions with a role-restricted admin inbox.
 - [x] Introduce a legible sports-editorial visual system across desktop and mobile.
 - [x] Add a direct account entry in the top navigation.
-- [x] Add the support inbox schema as a source-controlled additive migration.
+- [x] Add the support inbox schema as a source-controlled additive migration and apply it to the connected Supabase project with RLS.
+- [x] Add owner-scoped profile photo uploads through Cloudflare R2; the updated Worker must be deployed before the avatar control works on production.
 
 ## Still required before calling the platform complete
-- [ ] Profile photo upload for end users (current R2 Worker only authorizes staff media; extend and deploy it for user-owned avatars).
+- [ ] Deploy the updated media Worker with its existing R2 and Supabase secret bindings, then verify authenticated user avatar uploads and production CORS.
 - [ ] Account deletion and privacy-request execution through a trusted server-side workflow; never expose a service-role key in the browser.
 - [ ] Actual email/push notification delivery, provider configuration, opt-in/out and delivery logs. Current notification settings are preferences only.
 - [ ] Configure and test Supabase email templates, custom SMTP, redirect allow-list and abuse protection for login, signup and password recovery.
