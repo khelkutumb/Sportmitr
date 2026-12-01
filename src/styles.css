@@ -287,3 +287,9 @@ input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;f
 .sidebar-group .nav-link{min-height:41px}
 .sidebar-group .nav-link.active{background:linear-gradient(100deg,#294b83,#244477);box-shadow:inset 3px 0 #8eb0ff,0 5px 16px rgba(0,0,0,.08)}
 @media(max-width:760px){.sidebar-nav{gap:15px}}
+
+
+/* Keyboard skip navigation */
+.skip-link{position:fixed;top:10px;left:10px;z-index:1000;transform:translateY(-160%);padding:11px 15px;border-radius:10px;background:var(--blue);color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 25px rgba(0,0,0,.18)}
+.skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
+#main-content:focus{outline:none}
