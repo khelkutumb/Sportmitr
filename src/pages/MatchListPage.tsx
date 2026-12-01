@@ -26,6 +26,7 @@ type MatchRow = {
   score_summary: Record<string, unknown> | string | null;
   sports: { slug: string; name: LocalizedName } | null;
   match_participants: Participant[];
+  sport_data: Record<string, unknown> | null;
 };
 
 const titleByMode: Record<MatchListMode, string> = {
@@ -84,7 +85,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
       setError(false);
       let request = client
         .from("matches")
-        .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
+        .select("id,slug,status,scheduled_at,completed_at,venue,result,score_summary,sport_data,sports(slug,name),match_participants(participant_order,score,outcome,teams(name,short_name),athletes(full_name))")
         .eq("is_public", true)
         .eq("verification_status", "verified");
 
@@ -136,9 +137,10 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
             const venueLabel = venue == null ? "" : String(venue);
             const resultLabel = match.result?.summary == null ? "" : String(match.result.summary);
             const score = displayValue(match.score_summary);
+            const sourceLocalTime = typeof match.sport_data?.source_local_time === "string" ? match.sport_data.source_local_time : "";
             const dateValue = mode === "results" ? match.completed_at ?? match.scheduled_at : match.scheduled_at;
             const dateLabel = dateValue
-              ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))
+              ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium" }).format(new Date(dateValue))
               : "Time to be confirmed";
             return (
               <Link className="match-card match-card-link" key={match.id} to={"/matches/" + match.slug} aria-label={"Open match centre: " + participants.map((participant) => participantName(participant, language)).join(" versus ")}>
@@ -158,7 +160,7 @@ export default function MatchListPage({ mode }: { mode: MatchListMode }) {
                   {score && <div className="match-summary">{score}</div>}
                 </div>
                 <div className="match-card-footer">
-                  <span><CalendarClock size={13}/>{dateLabel}</span>
+                  <span><CalendarClock size={13}/>{dateLabel}{sourceLocalTime ? ` · ${sourceLocalTime} (source time)` : ""}</span>
                   {venueLabel && <span><MapPin size={13}/>{venueLabel}</span>}
                   {resultLabel && <span><Trophy size={13}/>{resultLabel}</span>}
                 </div>
