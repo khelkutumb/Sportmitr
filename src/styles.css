@@ -515,3 +515,10 @@ body { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .route-transition, .match-card-motion { transform: none !important; }
 }
+
+
+/* Favourites are grouped by real, public entity types */
+.favourite-group { margin-top: 24px; }
+.favourite-group h3 { margin: 0 0 12px; color: var(--text); font-size: 15px; font-weight: 750; }
+.favourite-group .search-hint { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; }
+.favourite-group .sports-grid { margin: 0; }
