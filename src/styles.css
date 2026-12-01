@@ -327,3 +327,155 @@ input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;f
   .home-empty-live>div:nth-child(2){grid-column:2;grid-row:1;min-width:0}
   .home-empty-live>a{grid-column:2;grid-row:2;margin:0;justify-self:start;min-height:36px}
 }
+
+
+/* Sportmitr design refinement — shared tokens and calmer, clearer surfaces */
+:root{
+  --bg:#f4f6fa;
+  --surface:#ffffff;
+  --surface-soft:#f7f9fc;
+  --text:#17243a;
+  --muted:#65738a;
+  --line:#e3e9f2;
+  --blue:#2457d6;
+  --blue-soft:#edf3ff;
+  --nav:#14233d;
+  --shadow:0 8px 26px rgba(20,39,75,.055);
+  --card-radius:16px;
+  --control-radius:11px;
+  --content-width:1320px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0c1422;
+  --surface:#131f31;
+  --surface-soft:#19283c;
+  --text:#edf3fc;
+  --muted:#a8b6ca;
+  --line:#2a3a51;
+  --blue:#8eb0ff;
+  --blue-soft:#1c3152;
+  --nav:#0a1425;
+  --shadow:0 8px 26px rgba(0,0,0,.16);
+  color-scheme:dark;
+}
+html{scroll-padding-top:88px}
+body{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--text)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 78%,white)!important;outline-offset:3px!important}
+*{scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent;scrollbar-width:thin}
+.app-main{min-width:0}
+.sidebar{width:256px;padding:25px 16px 18px}
+.app-main{margin-left:256px}
+.brand-lockup{padding-bottom:26px}
+.brand-mark{border-radius:12px;box-shadow:0 5px 14px rgba(0,0,0,.18)}
+.nav-link{min-height:43px;padding:10px 12px;font-size:13px;border-radius:10px}
+.sidebar-group-title{font-size:10px;letter-spacing:1.15px}
+.sidebar-group{gap:8px}
+.sidebar-nav{gap:17px}
+.topbar{height:72px;padding-inline:clamp(20px,3vw,42px);background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+.topbar-search{min-height:44px;width:min(540px,58vw);border-radius:12px;font-size:13px;background:var(--surface-soft)}
+.topbar-search:focus-visible{outline-offset:2px}
+.topbar-actions{gap:8px}
+.icon-button{min-width:42px;min-height:42px;border-radius:11px}
+.page-content{width:min(var(--content-width),100%);padding:32px clamp(22px,3vw,42px) 46px}
+.page-intro{padding:8px 0 26px}
+.page-intro> .eyebrow,.home-kicker{display:none}
+.page-intro h1{margin-top:0;font-size:clamp(30px,3vw,40px);line-height:1.12;letter-spacing:-1.1px}
+.page-intro p{max-width:68ch;font-size:14px;line-height:1.75}
+.content-card,.match-card,.match-tile,.upcoming-list,.home-stories,.entity-card,.sport-v2-card,.sport-card{
+  border-radius:var(--card-radius);
+}
+.content-card{padding:23px}
+.home-v2{gap:28px}
+.home-welcome{border-radius:22px;box-shadow:0 16px 38px rgba(19,51,103,.13)}
+.welcome-copy h1{max-width:560px;line-height:1.08;letter-spacing:-1.35px}
+.welcome-copy p{max-width:54ch;line-height:1.7}
+.home-stat-strip{border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.home-section-block{min-width:0}
+.home-section-head{align-items:flex-end;gap:16px;margin-bottom:15px}
+.home-section-head h2{font-size:clamp(20px,2vw,25px);line-height:1.2;letter-spacing:-.65px}
+.home-section-head p{max-width:58ch;line-height:1.65}
+.home-view-link{min-height:40px;padding:8px 0;white-space:nowrap}
+.sport-filter-row{display:flex;gap:8px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 9px;margin-bottom:12px;scrollbar-width:thin}
+.sport-filter{flex:0 0 auto;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);padding:9px 15px;font-weight:700}
+.sport-filter:hover{border-color:color-mix(in srgb,var(--blue) 48%,var(--line));color:var(--text)}
+.sport-filter.active{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 35%,var(--line));color:var(--blue)}
+.match-tile{border-color:var(--line);box-shadow:var(--shadow)}
+.match-tile:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(33,68,132,.1)}
+.home-empty-live,.home-small-empty{border:1px dashed var(--line);background:var(--surface);border-radius:16px}
+.home-empty-live{align-items:center}
+.home-empty-live p{max-width:60ch}
+.home-lower-grid{gap:24px}
+.upcoming-list,.home-stories{box-shadow:var(--shadow)}
+.upcoming-match-row,.home-story{min-height:72px}
+.sports-v2-grid{gap:11px}
+.sport-v2-card{min-height:66px;background:var(--surface);box-shadow:var(--shadow)}
+.sport-v2-card:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));box-shadow:0 9px 24px rgba(33,68,132,.08)}
+.home-bottom-actions a{min-height:46px;border:1px solid transparent;border-radius:12px}
+.home-bottom-actions a:hover{border-color:color-mix(in srgb,var(--blue) 24%,var(--line));background:var(--surface);transform:translateY(-1px)}
+.search-input-wrap,.search-results,.match-card,.entity-card{box-shadow:var(--shadow)}
+.search-input-wrap{background:var(--surface);border-radius:14px}
+.search-result{min-height:60px}
+.site-footer{font-size:11px;line-height:1.65;background:var(--surface)}
+.footer-links a{min-height:30px;display:inline-flex;align-items:center}
+.footer-links a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.mobile-menu{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--line);box-shadow:0 16px 36px rgba(10,24,48,.18)}
+:root[data-theme="dark"] .mobile-menu{background:var(--surface)}
+:root[data-theme="dark"] .sport-tone-1,
+:root[data-theme="dark"] .sport-tone-2,
+:root[data-theme="dark"] .sport-tone-3,
+:root[data-theme="dark"] .sport-tone-4,
+:root[data-theme="dark"] .sport-tone-5{background:var(--blue-soft);color:var(--blue)}
+:root[data-theme="dark"] .match-status.status-live{background:#48272d;color:#ffb3b9}
+:root[data-theme="dark"] .match-status.status-completed{background:#1e3c34;color:#9be0bd}
+:root[data-theme="dark"] .live-pill{background:#48272d;color:#ffb3b9}
+@media(max-width:1000px){
+  .sidebar{width:224px}
+  .app-main{margin-left:224px}
+  .page-content{padding-inline:24px}
+  .home-lower-grid{gap:16px}
+}
+@media(max-width:760px){
+  .sidebar{display:none}
+  .app-main{margin-left:0;width:100%}
+  .topbar{height:64px;padding-inline:13px;gap:8px}
+  .topbar-search{width:auto;flex:1;min-width:0}
+  .page-content{width:100%;padding:21px 16px 34px}
+  .home-v2{gap:23px}
+  .home-welcome{min-height:270px;padding:27px 21px}
+  .welcome-copy h1{font-size:clamp(29px,7vw,35px);max-width:15ch}
+  .home-stat-strip{border-radius:16px}
+  .home-section-head{align-items:flex-start}
+  .home-section-head h2{font-size:22px}
+  .home-view-link{font-size:11px;min-height:36px}
+  .home-lower-grid{grid-template-columns:1fr;gap:22px}
+  .home-empty-live{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:start;gap:11px;padding:16px}
+  .home-empty-live>.empty-live-icon{grid-column:1;grid-row:1}
+  .home-empty-live>div:nth-child(2){grid-column:2;grid-row:1;min-width:0}
+  .home-empty-live>a{grid-column:2;grid-row:2;margin:0;justify-self:start;white-space:normal}
+  .sports-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site-footer{display:grid;gap:10px;padding:17px 16px}
+  .footer-links{gap:4px 12px}
+}
+@media(max-width:420px){
+  .page-content{padding-inline:13px}
+  .home-welcome{padding:23px 18px;min-height:260px}
+  .welcome-copy h1{font-size:29px}
+  .welcome-actions{flex-wrap:wrap}
+  .welcome-primary,.welcome-secondary{min-height:44px}
+  .home-stat-strip{padding:7px}
+  .home-stat-strip>div{min-width:0}
+  .home-stat-strip small{white-space:normal;line-height:1.35}
+  .sports-v2-grid{gap:8px}
+  .sport-v2-card{padding:10px;gap:8px}
+  .sport-v2-card strong{white-space:normal;overflow-wrap:anywhere}
+  .home-bottom-actions{gap:8px}
+}
+@media(pointer:coarse){
+  .nav-link,.icon-button,.sport-filter,.home-bottom-actions a,.welcome-primary,.welcome-secondary{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
