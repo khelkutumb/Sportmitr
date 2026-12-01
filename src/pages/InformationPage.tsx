@@ -66,11 +66,13 @@ export default function InformationPage() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL?.trim();
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!supportEmail) return;
     const body = [`Name: ${name}`, `Reply email: ${email}`, "", message].join("\\n");
     const mailSubject = encodeURIComponent(`Sportmitr - ${subject || page.title}`);
-    window.location.href = `mailto:?subject=${mailSubject}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${encodeURIComponent(supportEmail)}?subject=${mailSubject}&body=${encodeURIComponent(body)}`;
   }
   const hasForm = ["contact", "report", "feedback"].includes(key);
   return <div className="standard-page">
@@ -86,8 +88,8 @@ export default function InformationPage() {
         <label>Reply email<input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Subject<input required maxLength={120} value={subject} onChange={e => setSubject(e.target.value)} /></label>
         <label>Details<textarea required minLength={10} maxLength={5000} rows={6} value={message} onChange={e => setMessage(e.target.value)} /></label>
-        <button className="admin-primary-button" type="submit">Prepare email</button>
-        <p className="search-note">This opens your email app; the message is not submitted to a Sportmitr ticket system yet.</p>
+        <button className="admin-primary-button" type="submit" disabled={!supportEmail}>{supportEmail ? "Prepare email" : "Contact form unavailable"}</button>
+        <p className="search-note">{supportEmail ? "This opens your email app; the message is not submitted to a Sportmitr ticket system yet." : "The Sportmitr support email is not configured yet. This form is disabled so it does not open an empty email draft."}</p>
       </form>}
       <p className="search-note">This information is part of the current development release and may be updated as features and legal processes are completed.</p>
       <Link className="text-link" to="/help">Visit the Help Centre →</Link>
