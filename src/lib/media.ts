@@ -29,10 +29,10 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 /**
- * Upload an image directly from the browser to private R2 using a short-lived
- * presigned URL, then ask the Worker to verify size/type before publishing it.
- * The Supabase access token is only sent to the Worker; R2 credentials never
- * enter the browser.
+ * Upload Sportmitr-owned editorial or team media directly from the browser to
+ * private R2 with a short-lived presigned URL, then ask the Worker to verify it.
+ * Externally sourced athlete/player images must remain at their permitted source
+ * URLs and must never be copied into R2.
  */
 export async function uploadSportmitrImage(
   file: File,
@@ -94,5 +94,5 @@ export async function uploadSportmitrImage(
 export function getSportmitrMediaUrl(objectKey: string): string {
   if (!workerBaseUrl) throw new Error("Sportmitr media service is not configured.");
   const safeKey = objectKey.split("/").map(encodeURIComponent).join("/");
-  return workerBaseUrl + "/media/" + safeKey;
+  return workerBaseUrl + "/media/public/" + safeKey.replace(/^public\//, "");
 }
