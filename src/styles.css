@@ -845,3 +845,67 @@ html{scroll-behavior:smooth}body{font-size:15px;line-height:1.55;letter-spacing:
 @media(max-width:760px){.sidebar{display:none}.app-main{margin-left:0}.topbar{height:62px;padding:0 13px}.page-content{padding:18px 14px 108px}.site-footer{grid-template-columns:1fr;padding:17px 14px 100px}.site-footer>span:last-child{grid-column:auto}.home-welcome{min-height:300px;padding:26px 21px;border-radius:12px}.welcome-copy h1{font-size:clamp(37px,10vw,48px);max-width:12ch;letter-spacing:-1.9px}.welcome-copy p{font-size:14px;max-width:36ch}.welcome-edition{right:-5%;font-size:clamp(76px,20vw,120px);opacity:.55}.home-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.home-stat-strip>div{padding:10px 7px;border-right:0}.home-stat-strip>div:nth-child(odd){border-right:1px solid var(--line)}.home-stat-strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.home-stat-strip>div:first-child{padding-left:7px}.home-match-grid,.home-lower-grid{grid-template-columns:1fr}.home-section-head h2{font-size:23px}.sports-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-empty-live{align-items:flex-start;flex-wrap:wrap}.home-empty-live>a{margin-left:0}}
 @media(max-width:390px){.page-content{padding-inline:12px}.welcome-actions{align-items:stretch}.welcome-primary,.welcome-secondary{justify-content:center}.home-stat-strip strong{font-size:19px}.sports-v2-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Account, help and admin surfaces share the same editorial system */
+.user-settings-page{max-width:1120px}
+.user-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.user-setting-link{display:flex;align-items:center;gap:13px;min-height:72px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.user-setting-link:hover{border-color:#a7b9aa;background:var(--surface)}
+.user-setting-link>svg{color:var(--blue)}
+.user-setting-link strong{display:block;font-size:14px;font-weight:800}
+.user-setting-link small{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.45}
+.user-favourites,.notification-settings{display:grid;gap:13px}
+.favourite-count{color:var(--muted);font-size:12px}
+.favourite-group{padding:15px 0;border-top:1px solid var(--line)}
+.favourite-group h3{font-size:14px;font-weight:800;margin:0 0 12px}
+.user-settings-page .sports-grid{gap:9px}
+.user-settings-page .sport-card{padding:11px 13px}
+.notification-option{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.notification-option strong{font-weight:750}
+.notification-option small{display:block;margin-top:3px}
+.profile-avatar-editor{border-color:var(--line)}
+.profile-avatar-preview{background:var(--surface-soft)}
+.admin-login-wrap{min-height:58vh}
+.admin-login-card,.user-login-card{width:min(500px,100%);padding:clamp(20px,3vw,30px);border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.admin-login-card h1,.user-login-card h1{font-size:25px;font-weight:850;letter-spacing:-.8px}
+.admin-login-icon{border-radius:10px;background:var(--blue-soft);color:var(--blue)}
+.admin-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.admin-page-heading p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-metric{display:grid;gap:7px;min-width:0}
+.admin-metric svg{color:var(--blue)}
+.admin-total{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.admin-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.admin-section-title h2{margin:4px 0 0;font-size:20px}
+.admin-section-title p{color:var(--muted);font-size:12px}
+.admin-kind-tabs,.admin-sport-pills{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.admin-kind-tabs button,.admin-sport-pills button{min-height:37px;padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:700}
+.admin-kind-tabs button[aria-pressed="true"],.admin-sport-pills button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:white}
+.admin-grid-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.admin-form{display:grid;gap:13px}
+.admin-form label{display:grid;gap:6px}
+.admin-form input,.admin-form select,.admin-form textarea{width:100%;max-width:100%}
+.admin-checkbox{display:flex;align-items:center;gap:9px;color:var(--text);font-size:13px}
+.admin-checkbox input{width:18px;height:18px;accent-color:var(--blue)}
+.admin-security-note{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--muted);font-size:12px;line-height:1.6}
+.admin-notice{padding:11px 13px;border:1px solid #c9ddce;background:#edf5ed;color:#285c3e}
+:root[data-theme="dark"] .admin-notice{border-color:#3b5d48;background:#203629;color:#c0dfc8}
+.admin-review-list,.admin-article-list{display:grid;gap:0}
+.admin-review-row,.admin-article-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.admin-review-row:last-child,.admin-article-row:last-child{border-bottom:0}
+.admin-review-copy{display:grid;gap:4px;min-width:0}
+.admin-review-copy strong,.admin-article-row strong{font-size:14px;font-weight:800}
+.admin-review-copy small,.admin-article-row small{font-size:12px;color:var(--muted);line-height:1.5}
+.admin-review-actions,.admin-article-actions{display:flex;flex-wrap:wrap;gap:7px}
+.admin-ai-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.admin-data-manager{min-width:0}
+.admin-denied{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft)}
+.admin-primary-button,.admin-secondary-button,.retry-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.admin-primary-button:disabled,.admin-secondary-button:disabled{opacity:.6;cursor:not-allowed}
+.retry-button{min-height:42px;margin-top:12px;padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-weight:700}
+button:not(.icon-button):not(.sport-filter):not(.nav-link):not(.mobile-bottom-nav a){transition:background .15s,border-color .15s,color .15s,transform .15s}
+button:not(:disabled):active{transform:translateY(1px)}
+input,select,textarea{accent-color:var(--blue)}
+:focus-visible{outline-color:#d76a43}
+@media(max-width:760px){.user-settings-grid,.admin-grid-form{grid-template-columns:1fr}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-page-heading{align-items:flex-start;flex-direction:column}.admin-review-row,.admin-article-row{flex-direction:column}.admin-review-actions,.admin-article-actions{width:100%}.admin-review-actions button,.admin-article-actions button{flex:1}}
