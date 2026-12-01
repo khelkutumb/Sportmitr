@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Activity, BookOpen, CheckCircle2, ClipboardList, Database, LogOut, ShieldCheck, Trophy, Users } from "lucide-react";
 import EmptyState from "../components/EmptyState";
