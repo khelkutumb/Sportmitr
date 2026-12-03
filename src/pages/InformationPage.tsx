@@ -1,6 +1,4 @@
-import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { supabase } from "../lib/supabase";
 
 type PageContent = { title: string; intro: string; sections: { heading: string; body: string }[] };
 const pages: Record<string, PageContent> = {
