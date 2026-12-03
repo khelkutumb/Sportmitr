@@ -954,3 +954,44 @@ body,#root{font-family:var(--font-body);font-size:var(--type-body);line-height:1
   html{scroll-behavior:auto}
 }
 
+
+
+/* Information pages: clear reading hierarchy and actionable support routes */
+.information-page{max-width:980px;margin-inline:auto}
+.information-card{padding:clamp(20px,3vw,34px)}
+.information-sections{display:grid;gap:0}
+.information-section{padding:20px 0;border-bottom:1px solid var(--line)}
+.information-section:first-child{padding-top:0}
+.information-section h2,.information-contact-panel h2{margin:0 0 9px;font-size:clamp(18px,1.5vw,22px);font-weight:800}
+.information-section p,.information-contact-panel p{margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+.information-contact-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
+.information-contact-panel>div{min-width:0}
+.information-contact-panel p{max-width:62ch}
+.information-email-address{margin-top:10px!important;font-size:14px!important}
+.information-email-address a{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.information-email-button{flex:0 0 auto;min-height:48px;white-space:nowrap;text-decoration:none}
+.information-note{margin-top:22px}
+.site-footer .footer-links a{display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-weight:650;text-decoration:none;transition:background .16s,border-color .16s,color .16s}
+.site-footer .footer-links a:hover{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+/* Homepage gravity stays dormant until the visitor scrolls past 20% of a viewport. */
+.home-gravity-root{--gravity-progress:0}
+.home-gravity-root[data-gravity-active="true"] .home-welcome,
+.home-gravity-root[data-gravity-active="true"] .home-stat-strip,
+.home-gravity-root[data-gravity-active="true"] .home-section-block,
+.home-gravity-root[data-gravity-active="true"] .home-lower-grid,
+.home-gravity-root[data-gravity-active="true"] .home-bottom-actions{
+  transform:translate3d(calc(var(--gravity-progress)*2px),calc(var(--gravity-progress)*18px),0) rotate(calc(var(--gravity-progress)*.45deg));
+  opacity:calc(1 - var(--gravity-progress)*.16);
+  transition:transform .12s linear,opacity .12s linear;
+}
+@media(max-width:760px){
+  .information-contact-panel{align-items:stretch;flex-direction:column;padding:18px}
+  .information-email-button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-gravity-root[data-gravity-active="true"] .home-welcome,
+  .home-gravity-root[data-gravity-active="true"] .home-stat-strip,
+  .home-gravity-root[data-gravity-active="true"] .home-section-block,
+  .home-gravity-root[data-gravity-active="true"] .home-lower-grid,
+  .home-gravity-root[data-gravity-active="true"] .home-bottom-actions{transform:none;opacity:1}
+}
