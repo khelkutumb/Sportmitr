@@ -63,52 +63,43 @@ export default function InformationPage() {
   const { pathname } = useLocation();
   const key = pathname.split("/").filter(Boolean)[0] || "about";
   const page = pages[key] || pages.about;
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [sending, setSending] = useState(false);
-  const [submissionNotice, setSubmissionNotice] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase || sending) return;
-    setSending(true);
-    setSubmissionNotice("");
-    const category = key as "contact" | "report" | "feedback";
-    const { error } = await supabase.from("support_requests").insert({
-      category, sender_name: name.trim(), reply_email: email.trim(),
-      subject: subject.trim(), message: message.trim(), page_path: pathname,
-    });
-    setSending(false);
-    if (error) {
-      setSubmissionNotice(error.code === "42P01" || error.code === "PGRST205"
-        ? "The support inbox is being configured. Please try again later."
-        : "We could not submit your message. Check your details and try again.");
-      return;
-    }
-    setName(""); setEmail(""); setSubject(""); setMessage("");
-    setSubmissionNotice("Your message has been sent to the Sportmitr support inbox.");
-  }
-  const hasForm = ["contact", "report", "feedback"].includes(key);
-  return <div className="standard-page">
-    <div className="page-intro"><span className="eyebrow">SPORTMITR INFORMATION</span><h1>{page.title}</h1><p>{page.intro}</p></div>
-    <div className="content-card directory-card">
-      {page.sections.map((section) => <section key={section.heading} style={{ marginBottom: 22 }}>
-        <h2 style={{ fontSize: 17, margin: "0 0 8px" }}>{section.heading}</h2>
-        <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.75, margin: 0 }}>{section.body}</p>
-      </section>)}
-      {hasForm && <form className="admin-form" onSubmit={submit}>
-        <h2 style={{ fontSize: 17 }}>Send a message</h2>
-        <label>Your name<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></label>
-        <label>Reply email<input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <label>Subject<input required maxLength={120} value={subject} onChange={e => setSubject(e.target.value)} /></label>
-        <label>Details<textarea required minLength={10} maxLength={5000} rows={6} value={message} onChange={e => setMessage(e.target.value)} /></label>
-        <button className="admin-primary-button" type="submit" disabled={sending || !supabase}>{sending ? "Submitting…" : "Send message"}</button>
-        <p className="search-note">Do not include passwords, one-time codes or payment details. We use your reply address only to respond to this request.</p>
-        {submissionNotice && <p className="admin-notice" role="status">{submissionNotice}</p>}
-        {!supabase && <p className="search-note">The support service is not configured on this deployment.</p>}
-      </form>}
-      <p className="search-note">This information is part of the current development release and may be updated as features and legal processes are completed.</p>
+  const supportEmail = "khelkutumb@gmail.com";
+  const composeUrl = (subject: string, body: string) =>
+    "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(supportEmail) +
+    "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+  const contactSubject = key === "report" ? "Sportmitr problem report" : key === "feedback" ? "Sportmitr feedback" : "Sportmitr support request";
+  const emailBody = "Hello Sportmitr team,\n\nPage: " + pageUrl + "\n\nPlease describe your request here:\n";
+  const actionLabel = key === "report" ? "Report a problem by email" : key === "feedback" ? "Send feedback by email" : "Email Sportmitr support";
+  const hasContactAction = ["contact", "report", "feedback"].includes(key);
+  return <div className="standard-page information-page">
+    <div className="page-intro">
+      <span className="eyebrow">SPORTMITR INFORMATION</span>
+      <h1>{page.title}</h1>
+      <p>{page.intro}</p>
+    </div>
+    <div className="content-card directory-card information-card">
+      <div className="information-sections">
+        {page.sections.map((section) => <section className="information-section" key={section.heading}>
+          <h2>{section.heading}</h2>
+          <p>{section.body}</p>
+        </section>)}
+      </div>
+      {hasContactAction && <section className="information-contact-panel">
+        <div>
+          <h2>{key === "report" ? "Tell us what went wrong" : key === "feedback" ? "Help us improve Sportmitr" : "We're here to help"}</h2>
+          <p>Your email app will open a new message addressed to our support team. Add the details and send it from your Gmail account.</p>
+          <p className="information-email-address">Support email: <a href={"mailto:" + supportEmail}>{supportEmail}</a></p>
+        </div>
+        <a className="admin-primary-button information-email-button" href={composeUrl(contactSubject, emailBody)} target="_blank" rel="noreferrer">
+          {actionLabel} <span aria-hidden="true">↗</span>
+        </a>
+      </section>}
+      {(key === "help" || key === "faq" || key === "disclaimer") && <div className="information-contact-panel">
+        <div><h2>Need more help?</h2><p>Contact the Sportmitr team if you need clarification or want to report an issue.</p></div>
+        <Link className="admin-primary-button information-email-button" to="/contact">Contact support <span aria-hidden="true">→</span></Link>
+      </div>}
+      <p className="search-note information-note">For urgent account or privacy concerns, do not include passwords, one-time codes or payment details in your message.</p>
       <Link className="text-link" to="/help">Visit the Help Centre →</Link>
     </div>
   </div>;
