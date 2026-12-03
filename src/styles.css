@@ -1001,7 +1001,7 @@ body,#root{font-family:var(--font-body);font-size:var(--type-body);line-height:1
   transition:transform .12s linear,opacity .12s linear;
 }
 .home-gravity-root[data-gravity-active="true"] .welcome-copy>*:nth-child(1){
-  transform:translate3d(calc(var(--gravity-x) * -1),calc(var(--gravity-y) + 4px),0) rotate(calc(var(--gravity-rotation) * -1));
+  transform:translate3d(var(--gravity-neg-x),calc(var(--gravity-y) + 4px),0) rotate(var(--gravity-neg-rotation));
   opacity:var(--gravity-opacity);
 }
 .home-gravity-root[data-gravity-active="true"] .welcome-copy>*:nth-child(2){
