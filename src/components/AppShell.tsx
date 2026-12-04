@@ -37,6 +37,7 @@ export default function AppShell({
             <Link to="/copyright">Copyright</Link>
             <Link to="/accessibility">Accessibility</Link>
             <Link to="/disclaimer">Disclaimer</Link>
+            <a href="mailto:khelkutumb@gmail.com?subject=Sportmitr%20support">Email support</a>
           </nav>
           <span>Built for every Indian sports fan.</span>
         </footer>
